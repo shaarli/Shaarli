@@ -246,4 +246,20 @@ class ShaarliVisitorControllerTest extends TestCase
         static::assertSame(302, $result->getStatusCode());
         static::assertSame(['/subfolder/'], $result->getHeader('location'));
     }
+
+    /**
+     * Test redirectFromReferer() - Backslash in path is normalized to forward slash,
+     * preventing open redirect via protocol-relative URL.
+     */
+    public function testRedirectBackslashExternalReferer(): void
+    {
+        $this->container->environment['HTTP_REFERER'] = '/\evil.example';
+
+        $response = new Response();
+
+        $result = $this->controller->redirectFromReferer($this->request, $response);
+
+        static::assertSame(302, $result->getStatusCode());
+        static::assertSame(['/subfolder/'], $result->getHeader('location'));
+    }
 }
