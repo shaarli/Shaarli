@@ -41,7 +41,10 @@
     "ajv-keywords": "^5.1.0",
     "brace-expansion": "^1.1.13",
     "brace-expansion@npm:^2.0.0": "^2.0.3",
-    "terser-webpack-plugin": "^5.4.0"
+    "terser-webpack-plugin": "^5.4.0",
+    "cross-spawn": "7.1.0",
+    "tar": "8.0.2",
+    "terser": "5.51.3"
   },
   "scripts": {
     "build": "webpack",
