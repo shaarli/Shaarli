@@ -200,3 +200,7 @@ $ docker system prune
 - [docker pull](https://docs.docker.com/engine/reference/commandline/pull/)
 - [docker run](https://docs.docker.com/engine/reference/commandline/run/)
 - Træfik: [Documentation](https://doc.traefik.io/traefik/), [Docker image](https://hub.docker.com/_/traefik/)
+
+## Weeny Cloud
+
+[Deploy Shaarli on Weeny Cloud](https://weeny.cloud/deploy/shaarli) provisions an instance with a private HTTPS route and a persistent bookmark database. The [deployment guide](https://weeny.cloud/recipes/shaarli) covers first sign-in and backups. Weeny Cloud maintains this deployment option.
