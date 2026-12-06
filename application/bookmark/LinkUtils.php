@@ -249,5 +249,5 @@ function tags_filter(?array $tags, string $separator): array
     $trimDefault = " \t\n\r\0\x0B";
     return array_values(array_filter(array_map(function (string $entry) use ($separator, $trimDefault): string {
         return trim($entry, $trimDefault . $separator);
-    }, $tags ?? [])));
+    }, $tags ?? []), fn(string $entry): bool => $entry !== ''));
 }
