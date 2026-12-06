@@ -726,6 +726,8 @@ class LinkUtilsTest extends TestCase
         static::assertSame([], tags_filter(['  '], $separator));
         static::assertSame([], tags_filter([], $separator));
         static::assertSame([], tags_filter(null, $separator));
+        static::assertSame(['0'], tags_filter(['0'], $separator));
+        static::assertSame(['tag1', '0', 'tag2'], tags_filter(['tag1', ' 0 ', '', 'tag2'], $separator));
     }
 
     /**
