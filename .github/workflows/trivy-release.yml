@@ -13,8 +13,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Checkout lockfiles from the release branch
+        run: |
+          git checkout origin/release -- composer.lock
+          git checkout origin/release -- yarn.lock
       - name: Run trivy scanner on repository
-        run: make test_trivy_repo TRIVY_TARGET_BRANCH=origin/release TRIVY_EXIT_CODE=1
+        run: make test_trivy_repo TRIVY_EXIT_CODE=1
   trivy-docker:
     runs-on: ubuntu-24.04
     name: trivy scan (release docker image)
