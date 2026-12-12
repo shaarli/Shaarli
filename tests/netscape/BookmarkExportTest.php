@@ -196,6 +196,33 @@ class BookmarkExportTest extends TestCase
     }
 
     /**
+     * Decoded entities must not become live markup in the Netscape HTML export.
+     * The href stays raw: this import does not decode it, and encoding "&" would
+     * change the stored query string.
+     */
+    public function testExportTemplateEscapesDecodedTextFields()
+    {
+        $root = dirname(__DIR__, 2);
+        foreach (['default', 'vintage'] as $theme) {
+            $html = file_get_contents($root . '/tpl/' . $theme . '/export.bookmarks.html');
+            $this->assertNotFalse($html);
+            $this->assertStringContainsString(
+                'TAGS="{$value.taglist|escape}">{$value.title|escape}',
+                $html
+            );
+            $this->assertStringContainsString('<DD>{$value.description|escape}', $html);
+            $this->assertStringContainsString('HREF="{$value.url}"', $html);
+            $this->assertStringNotContainsString('HREF="{$value.url|escape}"', $html);
+        }
+
+        $flags = ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5;
+        $title = html_entity_decode('&#60;script&#62;alert(1)&#60;/script&#62;', $flags, 'UTF-8');
+        $tag = html_entity_decode('&#34;onmouseover=&#34;alert(1)', $flags, 'UTF-8');
+        $this->assertSame('&lt;script&gt;alert(1)&lt;/script&gt;', escape($title));
+        $this->assertSame('&quot;onmouseover=&quot;alert(1)', escape($tag));
+    }
+
+    /**
      * Prepend notes with the Shaarli index's URL
      */
     public function testFilterAndFormatPrependNoteUrl()

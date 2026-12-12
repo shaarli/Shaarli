@@ -167,6 +167,29 @@ class NetscapeBookmarkUtils
                 $link->setCreated($newLinkDate);
             }
 
+            // Decode entities from the file before default tags are merged.
+            // default_tags are already escaped and must stay escaped.
+            foreach (['name', 'description'] as $field) {
+                if (is_string($bkm[$field] ?? null)) {
+                    $bkm[$field] = html_entity_decode(
+                        $bkm[$field],
+                        ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5,
+                        'UTF-8'
+                    );
+                }
+            }
+            if (is_array($bkm['tags'] ?? null)) {
+                foreach ($bkm['tags'] as $index => $tag) {
+                    if (is_string($tag)) {
+                        $bkm['tags'][$index] = html_entity_decode(
+                            $tag,
+                            ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5,
+                            'UTF-8'
+                        );
+                    }
+                }
+            }
+
             if (!empty($defaultTags)) {
                 $bkm['tags'] = array_merge($defaultTags, $bkm['tags']);
             }

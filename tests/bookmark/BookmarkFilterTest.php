@@ -210,6 +210,20 @@ class BookmarkFilterTest extends TestCase
     }
 
     /**
+     * A tag stored as an HTML entity is found by the decoded name and by the entity.
+     */
+    public function testFilterTagHtmlEntity()
+    {
+        $bookmark = new Bookmark();
+        $bookmark->setTags(['&#233;diteur']);
+        $conf = new ConfigManager('tests/utils/config/configJson');
+        $filter = new BookmarkFilter([$bookmark], $conf, static::$pluginManager);
+
+        $this->assertCount(1, $filter->filterTags('éditeur', true, 'all'));
+        $this->assertCount(1, $filter->filterTags('&#233;diteur', true, 'all'));
+    }
+
+    /**
      * Retrieve a link entry with its hash
      */
     public function testFilterSmallHash()
