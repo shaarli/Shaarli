@@ -424,6 +424,32 @@ class BookmarkTest extends TestCase
     }
 
     /**
+     * A tag stored as an HTML entity matches the decoded name (issue #2068).
+     */
+    public function testRenameTagHtmlEntity()
+    {
+        $bookmark = new Bookmark();
+        $bookmark->setTags(['&#233;diteur', 'other']);
+        $bookmark->renameTag('éditeur', 'redaction');
+        $this->assertEquals(['redaction', 'other'], $bookmark->getTags());
+
+        $bookmark = new Bookmark();
+        $bookmark->setTags(['&#233;diteur']);
+        $bookmark->renameTag('&#233;diteur', 'éditeur');
+        $this->assertEquals(['éditeur'], $bookmark->getTags());
+
+        $bookmark = new Bookmark();
+        $bookmark->setTags(['&#233;diteur', 'éditeur']);
+        $bookmark->renameTag('&#233;diteur', 'éditeur');
+        $this->assertEquals(['éditeur'], $bookmark->getTags());
+
+        $bookmark = new Bookmark();
+        $bookmark->setTags(['&#233;diteur', 'other']);
+        $bookmark->deleteTag('éditeur');
+        $this->assertEquals(['other'], $bookmark->getTags());
+    }
+
+    /**
      * Test deleteTag()
      */
     public function testDeleteTag()

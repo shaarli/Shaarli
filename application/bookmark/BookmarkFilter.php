@@ -324,6 +324,11 @@ class BookmarkFilter
             // we got an input string, split tags
             $inputTags = tags_str2array($inputTags, $tagsSeparator);
         }
+        $inputTags = array_map(static function ($tag) {
+            return is_string($tag)
+                ? html_entity_decode($tag, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8')
+                : $tag;
+        }, $inputTags);
         if (count($inputTags) === 0) {
             // no input tags
             return $this->noFilter($visibility);
@@ -388,8 +393,13 @@ class BookmarkFilter
                     continue;
                 }
             }
-            // build search string, start with tags of current link
-            $search = $bookmark->getTagsString($tagsSeparator);
+            // build search string, start with tags of current link.
+            // Decode only the stored tags: description hashtags are already plain text.
+            $search = html_entity_decode(
+                $bookmark->getTagsString($tagsSeparator),
+                ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5,
+                'UTF-8'
+            );
             if (strlen(trim($bookmark->getDescription())) && strpos($bookmark->getDescription(), '#') !== false) {
                 // description given and at least one possible tag found
                 $descTags = [];
