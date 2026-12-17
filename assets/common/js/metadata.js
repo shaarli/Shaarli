@@ -100,7 +100,7 @@ function updateThumb(basePath, divElement, id) {
 
       withFreshToken((token) => {
         const xhr = new XMLHttpRequest();
-        xhr.open('GET', `${basePath}/admin/metadata?url=${encodeURI(url)}&token=${encodeURIComponent(token)}`, true);
+        xhr.open('GET', `${basePath}/admin/metadata?url=${encodeURIComponent(url)}&token=${encodeURIComponent(token)}`, true);
         xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
         xhr.onload = () => {
           const result = JSON.parse(xhr.response);
