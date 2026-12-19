@@ -23,7 +23,7 @@ class TagControllerTest extends TestCase
 
     public function testAddTagWithReferer(): void
     {
-        $this->container->environment = ['HTTP_REFERER' => 'http://shaarli/controller/'];
+        $this->container->environment['HTTP_REFERER'] = 'http://shaarli/controller/';
 
         $request = $this->createMock(Request::class);
         $response = new Response();
@@ -39,7 +39,7 @@ class TagControllerTest extends TestCase
 
     public function testAddTagWithRefererAndExistingSearch(): void
     {
-        $this->container->environment = ['HTTP_REFERER' => 'http://shaarli/controller/?searchtags=def'];
+        $this->container->environment['HTTP_REFERER'] = 'http://shaarli/controller/?searchtags=def';
 
         $request = $this->createMock(Request::class);
         $response = new Response();
@@ -69,7 +69,7 @@ class TagControllerTest extends TestCase
 
     public function testAddTagRemoveLegacyQueryParam(): void
     {
-        $this->container->environment = ['HTTP_REFERER' => 'http://shaarli/controller/?searchtags=def&addtag=abc'];
+        $this->container->environment['HTTP_REFERER'] = 'http://shaarli/controller/?searchtags=def&addtag=abc';
 
         $request = $this->createMock(Request::class);
         $response = new Response();
@@ -85,7 +85,7 @@ class TagControllerTest extends TestCase
 
     public function testAddTagResetPagination(): void
     {
-        $this->container->environment = ['HTTP_REFERER' => 'http://shaarli/controller/?searchtags=def&page=12'];
+        $this->container->environment['HTTP_REFERER'] = 'http://shaarli/controller/?searchtags=def&page=12';
 
         $request = $this->createMock(Request::class);
         $response = new Response();
@@ -101,7 +101,7 @@ class TagControllerTest extends TestCase
 
     public function testAddTagWithRefererAndEmptySearch(): void
     {
-        $this->container->environment = ['HTTP_REFERER' => 'http://shaarli/controller/?searchtags='];
+        $this->container->environment['HTTP_REFERER'] = 'http://shaarli/controller/?searchtags=';
 
         $request = $this->createMock(Request::class);
         $response = new Response();
@@ -117,7 +117,7 @@ class TagControllerTest extends TestCase
 
     public function testAddTagWithoutNewTagWithReferer(): void
     {
-        $this->container->environment = ['HTTP_REFERER' => 'http://shaarli/controller/?searchtags=def'];
+        $this->container->environment['HTTP_REFERER'] = 'http://shaarli/controller/?searchtags=def';
 
         $request = $this->createMock(Request::class);
         $response = new Response();
@@ -143,7 +143,7 @@ class TagControllerTest extends TestCase
 
     public function testRemoveTagWithoutMatchingTag(): void
     {
-        $this->container->environment = ['HTTP_REFERER' => 'http://shaarli/controller/?searchtags=def'];
+        $this->container->environment['HTTP_REFERER'] = 'http://shaarli/controller/?searchtags=def';
 
         $request = $this->createMock(Request::class);
         $response = new Response();
@@ -159,7 +159,7 @@ class TagControllerTest extends TestCase
 
     public function testRemoveTagWithoutTagsearch(): void
     {
-        $this->container->environment = ['HTTP_REFERER' => 'http://shaarli/controller/'];
+        $this->container->environment['HTTP_REFERER'] = 'http://shaarli/controller/';
 
         $request = $this->createMock(Request::class);
         $response = new Response();
@@ -189,7 +189,7 @@ class TagControllerTest extends TestCase
 
     public function testRemoveTagWithoutTag(): void
     {
-        $this->container->environment = ['HTTP_REFERER' => 'http://shaarli/controller/?searchtag=abc'];
+        $this->container->environment['HTTP_REFERER'] = 'http://shaarli/controller/?searchtag=abc';
 
         $request = $this->createMock(Request::class);
         $response = new Response();
@@ -210,6 +210,40 @@ class TagControllerTest extends TestCase
 
         static::assertInstanceOf(Response::class, $result);
         static::assertSame(302, $result->getStatusCode());
+        static::assertSame(['/subfolder/'], $result->getHeader('location'));
+    }
+
+    public function testAddTagPreventsOpenRedirectViaBackslashInReferer(): void
+    {
+        $this->container->environment['HTTP_REFERER'] = '/\\evil.example/path';
+
+        $request = $this->createMock(Request::class);
+        $response = new Response();
+
+        $tags = ['newTag' => 'abc'];
+
+        $result = $this->controller->addTag($request, $response, $tags);
+
+        static::assertInstanceOf(Response::class, $result);
+        static::assertSame(302, $result->getStatusCode());
+        // Host check rejects external host, redirects to default path
+        static::assertSame(['/subfolder/'], $result->getHeader('location'));
+    }
+
+    public function testRemoveTagPreventsOpenRedirectViaBackslashInReferer(): void
+    {
+        $this->container->environment['HTTP_REFERER'] = '/\\evil.example/path';
+
+        $request = $this->createMock(Request::class);
+        $response = new Response();
+
+        $tags = ['tag' => 'abc'];
+
+        $result = $this->controller->removeTag($request, $response, $tags);
+
+        static::assertInstanceOf(Response::class, $result);
+        static::assertSame(302, $result->getStatusCode());
+        // Host check rejects external host, redirects to default path
         static::assertSame(['/subfolder/'], $result->getHeader('location'));
     }
 }

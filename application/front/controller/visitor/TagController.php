@@ -33,7 +33,11 @@ class TagController extends ShaarliVisitorController
             return $this->redirect($response, '/');
         }
 
-        $currentUrl = parse_url($referer);
+        $currentUrl = $this->parseRefererSafely($referer);
+        if (null === $currentUrl) {
+            return $this->redirect($response, '/');
+        }
+
         parse_str($currentUrl['query'] ?? '', $params);
 
         if (null === $newTag) {
@@ -86,7 +90,11 @@ class TagController extends ShaarliVisitorController
         }
 
         $tagToRemove = $args['tag'] ?? null;
-        $currentUrl = parse_url($referer);
+        $currentUrl = $this->parseRefererSafely($referer);
+        if (null === $currentUrl) {
+            return $this->redirect($response, '/');
+        }
+
         parse_str($currentUrl['query'] ?? '', $params);
 
         if (null === $tagToRemove) {

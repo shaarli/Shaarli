@@ -226,6 +226,7 @@ sudo systemctl restart apache2
 
 If the solutions above did not help, please:
 
+- Before reporting a bug, disable all third-party plugins and try with the default template.
 - Search for [issues](https://github.com/shaarli/Shaarli/issues) and [Pull Requests](https://github.com/shaarli/Shaarli/pulls)
     - if you find one that is related to the issue, feel free to comment and provide additional details (host/Shaarli setup...)
     - check issues labeled [`feature`](https://github.com/shaarli/Shaarli/labels/feature), [`enhancement`](https://github.com/shaarli/Shaarli/labels/enhancement), and [`plugin`](https://github.com/shaarli/Shaarli/labels/plugin) if you would like a feature added to Shaarli.
