@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ------------------------
 
-## [v0.16.12](https://github.com/shaarli/Shaarli/releases/tag/v0.16.12) - UNRELEASED
+## [v0.16.12](https://github.com/shaarli/Shaarli/releases/tag/v0.16.12) - 2026-12-19
 
 ### Changed
 
