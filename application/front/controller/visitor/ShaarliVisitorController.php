@@ -130,6 +130,32 @@ abstract class ShaarliVisitorController
     }
 
     /**
+     * Normalize and parse a referer URL, returning null if the host doesn't match Shaarli.
+     *
+     * @param string|null $referer The HTTP_REFERER value to parse
+     * @return array|null Parsed URL array, or null if referer is null or from external host
+     */
+    protected function parseRefererSafely(?string $referer): ?array
+    {
+        if (null === $referer) {
+            return null;
+        }
+
+        $referer = str_replace('\\', '/', $referer);
+        $currentUrl = parse_url($referer);
+
+        // If the referer is not related to Shaarli instance, reject it
+        if (
+            isset($currentUrl['host'])
+            && strpos(index_url($this->container->environment), $currentUrl['host']) === false
+        ) {
+            return null;
+        }
+
+        return $currentUrl;
+    }
+
+    /**
      * Generates a redirection to the previous page, based on the HTTP_REFERER.
      * It fails back to the home page.
      *
@@ -145,17 +171,9 @@ abstract class ShaarliVisitorController
     ): Response {
         $defaultPath = $this->container->basePath . '/';
         $referer = $this->container->environment['HTTP_REFERER'] ?? null;
+        $currentUrl = $this->parseRefererSafely($referer);
 
-        if (null !== $referer) {
-            $currentUrl = parse_url($referer);
-            // If the referer is not related to Shaarli instance, redirect to default
-            if (
-                isset($currentUrl['host'])
-                && strpos(index_url($this->container->environment), $currentUrl['host']) === false
-            ) {
-                return $response->withRedirect($defaultPath);
-            }
-
+        if (null !== $currentUrl) {
             parse_str($currentUrl['query'] ?? '', $params);
             $path = $currentUrl['path'] ?? $defaultPath;
         } else {
