@@ -6,6 +6,27 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ------------------------
 
+## [v0.16.12](https://github.com/shaarli/Shaarli/releases/tag/v0.16.12) - 2026-12-19
+
+### Changed
+
+- docker: update alpine base image to v3.25.1
+- doc: update build instructions for Debian 13-based builds
+- doc: add troubleshooting step to disable third-party plugins
+
+### Fixed
+
+- ignore `*-title` meta names when extracting the page title
+
+### Security
+
+- prevent open redirect via backslash in referer URL (GHSA-5qff-pqj7-vqc4)
+- update vulnerable npm build dependencies
+
+**Full Changelog**: https://github.com/shaarli/Shaarli/compare/v0.16.11...v0.16.12
+
+------------------------
+
 ## [v0.16.11](https://github.com/shaarli/Shaarli/releases/tag/v0.16.11) - 2026-11-23
 
 ### Changed
