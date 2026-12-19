@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- docker: update alpine base image to v3.24.4
+- docker: update alpine base image to v3.25.1
 - doc: update build instructions for Debian 13-based builds
 - doc: add troubleshooting step to disable third-party plugins
 
