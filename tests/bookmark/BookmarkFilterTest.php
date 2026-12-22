@@ -570,4 +570,84 @@ class BookmarkFilterTest extends TestCase
         ];
         static::assertSame($expectedHighlights, $bookmark->getAdditionalContentEntry('search_highlight'));
     }
+
+    /**
+     * Hidden (dot-prefixed) tags must not be searchable by anonymous visitors,
+     * neither via tag search (including operator and wildcard variants) nor full-text search.
+     */
+    public function testHiddenTagsNotSearchableWhenPublic(): void
+    {
+        $filter = self::hiddenTagFilter();
+
+        // Tag search: plain, operator-prefixed and wildcard hidden-tag queries return nothing.
+        // Wildcard-first forms (no leading dot) must not reach hidden tags either.
+        foreach (
+            [
+            '.secret', '+.secret', '~.secret', '-.secret', '+-.secret', '+.s*', '+.se*', '+.secr*t',
+            '*secret', '*ecr*t', '*cre*', 'publictag *secret',
+            ] as $query
+        ) {
+            static::assertCount(
+                0,
+                $filter->filter(BookmarkFilter::$FILTER_TAG, $query, false, 'public'),
+                "tag query: $query"
+            );
+        }
+
+        // A hidden-tag term must not leak through combined queries (count-differential oracle).
+        static::assertCount(
+            0,
+            $filter->filter(BookmarkFilter::$FILTER_TAG, 'publictag +.secret', false, 'public')
+        );
+
+        // Full-text search must not index hidden tags for public visibility.
+        foreach (['secret', '.secret', 'ecret'] as $term) {
+            static::assertCount(
+                0,
+                $filter->filter(BookmarkFilter::$FILTER_TEXT, $term, false, 'public'),
+                "fulltext: $term"
+            );
+        }
+
+        // Regular tags remain searchable and indexed, including via wildcards.
+        static::assertCount(1, $filter->filter(BookmarkFilter::$FILTER_TAG, 'publictag', false, 'public'));
+        static::assertCount(1, $filter->filter(BookmarkFilter::$FILTER_TAG, 'public*', false, 'public'));
+        static::assertCount(1, $filter->filter(BookmarkFilter::$FILTER_TEXT, 'publictag', false, 'public'));
+    }
+
+    /**
+     * Logged-in users (visibility 'all') can still search hidden tags.
+     */
+    public function testHiddenTagsSearchableWhenLoggedIn(): void
+    {
+        $filter = self::hiddenTagFilter();
+
+        foreach (['.secret', '+.secret', '~.secret', '*secret', '*ecr*t'] as $query) {
+            static::assertCount(
+                1,
+                $filter->filter(BookmarkFilter::$FILTER_TAG, $query, false, 'all'),
+                "tag query: $query"
+            );
+        }
+
+        foreach (['secret', '.secret'] as $term) {
+            static::assertCount(
+                1,
+                $filter->filter(BookmarkFilter::$FILTER_TEXT, $term, false, 'all'),
+                "fulltext: $term"
+            );
+        }
+    }
+
+    private static function hiddenTagFilter(): BookmarkFilter
+    {
+        $bookmark = new Bookmark();
+        $bookmark->setId(1);
+        $bookmark->setTitle('Test');
+        $bookmark->setUrl('https://example.com/');
+        $bookmark->setTags(['.secret', 'publictag']);
+
+        $conf = new ConfigManager('tests/utils/config/configJson');
+        return new BookmarkFilter([1 => $bookmark], $conf, self::$pluginManager);
+    }
 }
