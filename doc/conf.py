@@ -2,8 +2,8 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 project = 'shaarli'
 author = 'shaarli community'
-version = '0.16.12'
-release = '0.16.12'
+version = '0.17.0'
+release = '0.17.0'
 copyright = '2011-2026, the shaarli community'
 language = 'en'
 html_title = 'Shaarli documentation'

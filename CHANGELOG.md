@@ -6,6 +6,29 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ------------------------
 
+## [v0.17.0](https://github.com/shaarli/Shaarli/releases/tag/v0.17.0) - 2026-12-22
+
+### Removed
+
+- drop support for PHP < 8.2
+- drop EOL versions from CI matrix and documentation
+
+### Changed
+
+- require PHP >= 8.2 and support PHP 8.5
+
+### Fixed
+
+- doc: fix typos in documentation
+
+### Security
+
+- prevent hidden tag disclosure through search for not-logged-in visitors (GHSA-9jxr-v674-m2mm)
+
+**Full Changelog**: https://github.com/shaarli/Shaarli/compare/v0.16.12...v0.17.0
+
+------------------------
+
 ## [v0.16.12](https://github.com/shaarli/Shaarli/releases/tag/v0.16.12) - 2026-12-19
 
 ### Changed
