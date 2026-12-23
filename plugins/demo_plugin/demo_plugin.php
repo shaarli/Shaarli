@@ -278,6 +278,12 @@ function hook_demo_plugin_render_linklist($data)
     // link_plugin (for each link)
     foreach ($data['links'] as &$value) {
         $value['link_plugin'][] = ' DEMO \o/';
+
+        // Display the custom value saved by the save_link hook
+        $stuff = $value['additional_content']['stuff'] ?? '';
+        if ($stuff !== '') {
+            $value['link_plugin'][] = 'Demo Stuff: ' . escape($stuff);
+        }
     }
 
     // plugin_start_zone
@@ -303,12 +309,8 @@ function hook_demo_plugin_render_editlink($data)
     // Load HTML into a string
     $html = file_get_contents(PluginManager::$PLUGINS_PATH . '/demo_plugin/field.html');
 
-    // Replace value in HTML if it exists in $data
-    if (!empty($data['link']['stuff'])) {
-        $html = sprintf($html, $data['link']['stuff']);
-    } else {
-        $html = sprintf($html, '');
-    }
+    // Replace value in HTML if it exists in $data (already escaped in this hook)
+    $html = sprintf($html, $data['link']['additional_content']['stuff'] ?? '');
 
     // field_plugin
     $data['edit_link_plugin'][] = $html;
@@ -423,7 +425,7 @@ function hook_demo_plugin_render_daily($data)
  * Hook savelink.
  *
  * Triggered when a link is save (new or edit).
- * All new links now contain a 'stuff' value.
+ * Custom data must be stored in 'additional_content', any other new key is not saved.
  *
  * @param array $data contains the new link data.
  *
@@ -432,9 +434,10 @@ function hook_demo_plugin_render_daily($data)
 function hook_demo_plugin_save_link($data)
 {
 
-    // Save stuff added in editlink field
-    if (!empty($_POST['lf_stuff'])) {
-        $data['stuff'] = escape($_POST['lf_stuff']);
+    // Save stuff added in editlink field.
+    // This hook is also called without the form, e.g. to pin a link: keep the existing value in this case.
+    if (isset($_POST['lf_stuff'])) {
+        $data['additional_content']['stuff'] = $_POST['lf_stuff'];
     }
 
     return $data;

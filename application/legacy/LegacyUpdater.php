@@ -585,8 +585,15 @@ class LegacyUpdater
             die('Could not backup the datastore.');
         }
 
+        $coreFields = array_flip([
+            'id', 'shorturl', 'url', 'real_url', 'title', 'description', 'thumbnail', 'sticky',
+            'created', 'updated', 'linkdate', 'tags', 'private',
+        ]);
+
         $linksArray = new BookmarkArray();
         foreach ($this->linkDB as $key => $link) {
+            // Custom fields added by plugins are stored in the additional content of the Bookmark
+            $link['additional_content'] = array_diff_key($link, $coreFields);
             $linksArray[$key] = (new Bookmark())->fromArray($link, $this->conf->get('general.tags_separator', ' '));
         }
         $linksIo = new BookmarkIO($this->conf);
