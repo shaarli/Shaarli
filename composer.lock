@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c538cfac57b8f8ab87ea23e09490a869",
+    "content-hash": "d4cb3ddafae938bd297900b1cb417fb7",
     "packages": [
         {
             "name": "arthurhoaro/web-thumbnailer",
@@ -3977,13 +3977,13 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=7.4",
+        "php": ">=8.2",
         "ext-json": "*",
         "ext-zlib": "*"
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.2"
+        "php": "8.2.37"
     },
     "plugin-api-version": "2.6.0"
 }

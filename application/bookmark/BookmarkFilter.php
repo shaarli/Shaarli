@@ -265,7 +265,7 @@ class BookmarkFilter
             }
 
             $lengths = [];
-            $content = $this->buildFullTextSearchableLink($bookmark, $lengths);
+            $content = $this->buildFullTextSearchableLink($bookmark, $lengths, $visibility !== self::$PUBLIC);
 
             // Be optimistic
             $found = true;
@@ -334,14 +334,14 @@ class BookmarkFilter
             return $this->noFilter($visibility);
         }
 
-        // If we only have public visibility, we can't look for hidden tags
+        // If we only have public visibility, any query referencing a hidden tag is rejected.
+        // Search operators (+, -, ~) are stripped later by tag2regex()/the OR extraction,
+        // so strip them here as well to catch +.secret, ~.secret, -.secret, etc.
         if ($visibility === self::$PUBLIC) {
-            $inputTags = array_values(array_filter($inputTags, function ($tag) {
-                return ! startsWith($tag, '.');
-            }));
-
-            if (empty($inputTags)) {
-                return [];
+            foreach ($inputTags as $tag) {
+                if (startsWith(preg_replace('/^[+\-~]+/', '', $tag), '.')) {
+                    return [];
+                }
             }
         }
 
@@ -395,11 +395,17 @@ class BookmarkFilter
             }
             // build search string, start with tags of current link.
             // Decode only the stored tags: description hashtags are already plain text.
-            $search = html_entity_decode(
-                $bookmark->getTagsString($tagsSeparator),
-                ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5,
-                'UTF-8'
-            );
+            $searchTags = array_map(static function ($tag) {
+                return html_entity_decode((string) $tag, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+            }, $bookmark->getTags());
+            if ($visibility === self::$PUBLIC) {
+                // Match against visible tags only: hidden (dot-prefixed) tags must not be
+                // reachable through wildcards (e.g. "*secret" matching ".secretproject").
+                $searchTags = array_values(array_filter($searchTags, function ($tag) {
+                    return ! startsWith($tag, '.');
+                }));
+            }
+            $search = tags_array2str($searchTags, $tagsSeparator);
             if (strlen(trim($bookmark->getDescription())) && strpos($bookmark->getDescription(), '#') !== false) {
                 // description given and at least one possible tag found
                 $descTags = [];
@@ -622,12 +628,23 @@ class BookmarkFilter
      *
      * @param Bookmark $link
      * @param array    $lengths (by reference)
+     * @param bool     $includeHiddenTags whether hidden (dot-prefixed) tags are indexed
      *
      * @return string Lowercase concatenated fields content.
      */
-    protected function buildFullTextSearchableLink(Bookmark $link, array &$lengths): string
-    {
-        $tagString = $link->getTagsString($this->conf->get('general.tags_separator', ' '));
+    protected function buildFullTextSearchableLink(
+        Bookmark $link,
+        array &$lengths,
+        bool $includeHiddenTags = true
+    ): string {
+        $tagsSeparator = $this->conf->get('general.tags_separator', ' ');
+        $tags = $link->getTags();
+        if (!$includeHiddenTags) {
+            $tags = array_values(array_filter($tags, function ($tag) {
+                return ! startsWith($tag, '.');
+            }));
+        }
+        $tagString = tags_array2str($tags, $tagsSeparator);
         $content  = mb_convert_case($link->getTitle(), MB_CASE_LOWER, 'UTF-8') . '\\';
         $content .= mb_convert_case($link->getDescription(), MB_CASE_LOWER, 'UTF-8') . '\\';
         $content .= mb_convert_case($link->getUrl(), MB_CASE_LOWER, 'UTF-8') . '\\';

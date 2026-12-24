@@ -39,15 +39,24 @@ class GetHttpUrlTest extends \Shaarli\TestCase
     }
 
     /**
-     * Literal private/reserved IP addresses ann IPv6 addresses are blocked by is_safe_url()
+     * Literal IP addresses that are not globally routable (private, reserved,
+     * shared/CGNAT, and all IPv6) are blocked by is_safe_url()
      */
-    public function testIsSafeUrlBlocksPrivateLiteralIPs()
+    public function testIsSafeUrlBlocksNonGlobalLiteralIPs()
     {
         // IPv4 private ranges
         $this->assertFalse(is_safe_url('http://127.0.0.1/'));
         $this->assertFalse(is_safe_url('http://192.168.1.1/'));
         $this->assertFalse(is_safe_url('http://10.0.0.1/'));
         $this->assertFalse(is_safe_url('http://172.16.0.1/'));
+
+        // RFC 6598 shared address space (CGNAT / Tailscale)
+        $this->assertFalse(is_safe_url('http://100.64.0.1/'));
+        $this->assertFalse(is_safe_url('http://100.127.255.255/'));
+
+        // Just outside 100.64.0.0/10 — must stay allowed
+        $this->assertTrue(is_safe_url('http://100.63.255.255/'));
+        $this->assertTrue(is_safe_url('http://100.128.0.1/'));
 
         // IPv6 loopback and private ranges
         $this->assertFalse(is_safe_url('http://[::1]/'));
