@@ -513,17 +513,45 @@ class Bookmark
     public function renameTag(string $fromTag, string $toTag): void
     {
         $toTag = trim($toTag);
+        // Keep a same-name rename as a no-op (#2153), before any decoding.
         if ($fromTag === $toTag) {
             return;
         }
 
-        if (($pos = array_search($fromTag, $this->tags ?? [])) !== false) {
-            if (in_array($toTag, $this->tags ?? []) !== false) {
-                $this->deleteTag($fromTag);
-            } else {
-                $this->tags[$pos] = $toTag;
+        $fromDecoded = $this->decodeHtmlEntity($fromTag);
+        $toDecoded = $this->decodeHtmlEntity($toTag);
+        $pos = null;
+        foreach ($this->tags ?? [] as $index => $tag) {
+            if ($this->decodeHtmlEntity($tag) === $fromDecoded) {
+                $pos = $index;
+                break;
             }
         }
+        if ($pos === null) {
+            return;
+        }
+
+        // Merge only when a different tag already decodes to the destination.
+        // The tag being renamed must not count: renaming &#233;diteur to éditeur
+        // replaces that entry, it does not delete it.
+        foreach ($this->tags ?? [] as $index => $tag) {
+            if ($index === $pos) {
+                continue;
+            }
+            if ($this->decodeHtmlEntity($tag) === $toDecoded) {
+                // Same decoded text: drop this alias and keep the other one.
+                // deleteTag() would remove both, including the destination.
+                if ($fromDecoded === $toDecoded) {
+                    unset($this->tags[$pos]);
+                    $this->tags = array_values($this->tags);
+                } else {
+                    $this->deleteTag($fromTag);
+                }
+                return;
+            }
+        }
+
+        $this->tags[$pos] = $toDecoded;
     }
 
     /**
@@ -543,9 +571,24 @@ class Bookmark
      */
     public function deleteTag(string $tag): void
     {
-        while (($pos = array_search($tag, $this->tags ?? [])) !== false) {
-            unset($this->tags[$pos]);
+        $decoded = $this->decodeHtmlEntity($tag);
+        $removed = false;
+        foreach ($this->tags ?? [] as $index => $existing) {
+            if ($this->decodeHtmlEntity($existing) === $decoded) {
+                unset($this->tags[$index]);
+                $removed = true;
+            }
+        }
+        if ($removed) {
             $this->tags = array_values($this->tags);
         }
+    }
+
+    /**
+     * Decode HTML entities left in a tag by an older Netscape import.
+     */
+    private function decodeHtmlEntity(string $value): string
+    {
+        return html_entity_decode($value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
     }
 }
