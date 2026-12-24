@@ -1110,18 +1110,22 @@ msgstr "無"
 
 #: tmp/daily.b91ef64efc3688266305ea9b42e5017e.rtpl.php:26
 msgid "1 RSS entry per :type"
+msgid_plural ""
 msgstr[0] "每:type一個 RSS 訂閱源"
 
 #: tmp/daily.b91ef64efc3688266305ea9b42e5017e.rtpl.php:49
 msgid "Previous :type"
+msgid_plural ""
 msgstr[0] "上一:type"
 
 #: tmp/daily.b91ef64efc3688266305ea9b42e5017e.rtpl.php:56
 msgid "All links of one :type in a single page."
+msgid_plural ""
 msgstr[0] "一:type內的所有連結，匯聚在一個頁面上。"
 
 #: tmp/daily.b91ef64efc3688266305ea9b42e5017e.rtpl.php:63
 msgid "Next :type"
+msgid_plural ""
 msgstr[0] "下一:type"
 
 #: tmp/export.b91ef64efc3688266305ea9b42e5017e.rtpl.php:16
