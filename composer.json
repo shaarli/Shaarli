@@ -41,7 +41,7 @@
         "squizlabs/php_codesniffer": "^4.0"
     },
     "suggest": {
-        "ext-curl": "Allows fetching web pages and thumbnails in a more robust way",
+        "ext-curl": "Needed to fetch remote web pages (automatic bookmark metadata and update checks); without it, these features are disabled",
         "ext-gd": "Required for thumbnail generation",
         "ext-gettext": "Enables faster translation system in gettext mode",
         "ext-intl": "Provides localized text sorting",
