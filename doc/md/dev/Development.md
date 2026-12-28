@@ -38,7 +38,7 @@ PHP (managed through [`composer.json`](https://github.com/shaarli/Shaarli/blob/m
     - Tokens are attached to the session and cannot be reused in another session.
 - Sessions automatically expire after 60 minutes.
 - Sessions are protected against hijacking: the session ID cannot be used from a different IP address.
-- Links are stored as an associative array which is serialized, compressed (with deflate), base64-encoded and saved as a comment in a `.php` file - even if the server does not support `.htaccess` files, the data file will still not be readable by URL.
+- Links are stored as an associative array which is serialized, compressed (with deflate), base64-encoded and saved as a comment in a `.php` file. The PHP comment wrapper prevents the file from being *executed* if served to a PHP interpreter, but it does not provide confidentiality: anyone who obtains the raw bytes can trivially decode them (`base64_decode` + `gzinflate`). Real protection of the `data/` directory must come from the webserver configuration (deny all access), not from `.htaccess` alone.
 - Bruteforce protection: Successful and failed login attempts are logged - IP bans are enforced after a configurable amount of failures. Logs can also be used consumed by [fail2ban](../Server-configuration.md#fail2ban)
 - A pop-up notification is shown when a new release is available.
 
