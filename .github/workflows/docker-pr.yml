@@ -3,6 +3,9 @@ on:
   pull_request:
     branches: [ master ]
 
+permissions:
+  contents: read
+
 jobs:
   docker-build:
     runs-on: ubuntu-24.04

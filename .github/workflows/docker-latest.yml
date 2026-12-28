@@ -5,6 +5,9 @@ on:
 jobs:
   docker-build:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # push the image to ghcr.io with GITHUB_TOKEN
     steps:
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -27,6 +30,8 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set shaarli version to the latest commit hash
         run: sed -i "s/dev/$(git rev-parse --short HEAD)/" shaarli_version.php
