@@ -896,8 +896,18 @@ Triggered when the ATOM or RSS feed is displayed - allows to add tags in the fee
 Triggered when a link is save (new link or edit) - allows to alter the link being saved in the datastore.
 
 - **`$data`** is an array containing:
-  -  the link being saved (id, title, url, shorturl, description, private, tags, created, updated)
+  -  the link being saved (id, title, url, shorturl, description, private, tags, created, updated, additional_content)
   - [Special data](#special-data).
+
+Plugins can save their own data with the link in the `additional_content` array. Any other key added to `$data` is not saved.
+
+```php
+if (isset($_POST['my_plugin_field'])) {
+    $data['additional_content']['my_plugin_field'] = $_POST['my_plugin_field'];
+}
+```
+
+The saved values are then available in the `additional_content` array of the links passed to other hooks, for example `$data['link']['additional_content']` in `render_editlink`, or `additional_content` in each entry of `$data['links']` in `render_linklist`. They are only escaped in `render_editlink`, so escape them before displaying them anywhere else. See `demo_plugin` for a complete example.
 
 
 #### delete_link

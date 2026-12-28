@@ -5,6 +5,7 @@ namespace Shaarli\Updater;
 use DateTime;
 use Exception;
 use Shaarli\Bookmark\Bookmark;
+use Shaarli\Bookmark\BookmarkIO;
 use Shaarli\Config\ConfigJson;
 use Shaarli\Config\ConfigManager;
 use Shaarli\Config\ConfigPhp;
@@ -836,6 +837,48 @@ $GLOBALS[\'privateLinkByDefault\'] = true;';
         $this->assertFalse($this->conf->exists('redirector'));
         $this->conf = new ConfigManager($sandboxConf);
         $this->assertFalse($this->conf->exists('redirector'));
+    }
+
+    /**
+     * Test updateMethodMigrateDatabase(): custom fields added by plugins must be kept.
+     */
+    public function testUpdateMethodMigrateDatabaseWithCustomFields()
+    {
+        $link = [
+            'id' => 1,
+            'shorturl' => 'abcdef',
+            'url' => 'http://randomstr.com/test',
+            'title' => 'Test',
+            'description' => 'Description',
+            'thumbnail' => false,
+            'sticky' => true,
+            'tags' => 'tag1 tag2',
+            'private' => 0,
+            'created' => new DateTime('2019-01-01 10:00:00'),
+            'updated' => new DateTime('2019-01-02 10:00:00'),
+        ];
+        $refDB = new ReferenceLinkDB(true);
+        $refDB->setLinks([
+            1 => $link,
+            2 => ['id' => 2, 'shorturl' => 'ghijkl', 'via' => 'http://via.tld', 'stuff' => ['a' => 0]] + $link,
+        ]);
+        $refDB->write(self::$testDatastore);
+        $this->conf->set('resource.datastore', self::$testDatastore);
+
+        $linkDB = new LegacyLinkDB(self::$testDatastore, true, false);
+        $updater = new LegacyUpdater([], $linkDB, $this->conf, true);
+        $this->assertTrue($updater->updateMethodMigrateDatabase());
+
+        $bookmarks = (new BookmarkIO($this->conf))->read();
+        $this->assertCount(2, $bookmarks);
+        $this->assertSame([], $bookmarks[1]->getAdditionalContent());
+        $this->assertSame(
+            ['via' => 'http://via.tld', 'stuff' => ['a' => 0]],
+            $bookmarks[2]->getAdditionalContent()
+        );
+        $this->assertSame('Test', $bookmarks[2]->getTitle());
+        $this->assertSame(['tag1', 'tag2'], $bookmarks[2]->getTags());
+        $this->assertTrue($bookmarks[2]->isSticky());
     }
 
     /**
