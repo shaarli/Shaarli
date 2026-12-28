@@ -63,7 +63,7 @@ msgstr "簡體中文"
 msgid ""
 "php-gd extension must be loaded to use thumbnails. Thumbnails are now "
 "disabled. Please reload the page."
-msgstr "php-gd 擴充套件未載入，因此縮圖已禁用。請重新整理頁面。"
+msgstr "php-gd 擴充套件未載入，因此縮圖已停用。請重新整理頁面。"
 
 #: application/Utils.php:406 tests/UtilsTest.php:329
 msgid "Setting not set"
@@ -156,7 +156,7 @@ msgid ""
 "| Lemon   | Fruit     | Yellow | 30    |\n"
 "| Carrot  | Vegetable | Red    | 14    |\n"
 msgstr ""
-"在本軟體中新增“記錄”時不輸入網址（URL）則會建立一個僅有文字內容的便籤。\n"
+"在本軟體中新增「記錄」時不輸入網址（URL）則會建立一個僅有文字內容的便籤。\n"
 "這是一個私人標籤，只有登入後的您能看到它。\n"
 "\n"
 "您可使用便籤功能記下隨想、網路文章、程式碼片段等內容。\n"
@@ -166,7 +166,7 @@ msgstr ""
 "### 標題文字\n"
 "\n"
 "#### 多級標題\n"
-"  * 無序列表\n"
+"  * 無序清單\n"
 "  * _斜體_文字\n"
 "  * **粗體**文字\n"
 "  * ~~刪除線~~文字\n"
@@ -212,9 +212,9 @@ msgstr ""
 "Shaarli 可供您新增自己最愛的頁面，並可與其他人分享或者為個人儲存。\n"
 "您可以在新增書籤時提供描述和標籤。\n"
 "\n"
-"按一下“+ Shaare”按鈕或透過任意推薦的工具（瀏覽器擴充套件、行動應用程式、書籤、REST API 等）來建立新的 shaare 記錄。\n"
+"按一下「+ Shaare」按鈕或透過任意推薦的工具（瀏覽器擴充套件、行動應用程式、書籤、REST API 等）來建立新的 shaare 記錄。\n"
 "\n"
-"您可使用內建的搜尋引擎輕鬆檢索連結，也可以按標籤搜尋（例如這條 Shaare 標有“shaarli”和“help”）。\n"
+"您可使用內建的搜尋引擎輕鬆檢索連結，也可以按標籤搜尋（例如這條 Shaare 標有「shaarli」和「help」）。\n"
 "也支援雜湊標記（hashtag）格式，如 #shaarli #help 這般。\n"
 "您還可以透過標籤（tag）或純文字搜尋來過濾提供的 [RSS 訂閱源](/feed/atom) 和圖片牆。\n"
 "\n"
@@ -223,13 +223,13 @@ msgstr ""
 
 #: application/bookmark/exception/BookmarkNotFoundException.php:14
 msgid "The link you are trying to reach does not exist or has been deleted."
-msgstr "您嘗試訪問的連結不存在或已被刪除。"
+msgstr "您嘗試開啟的連結不存在或已被刪除。"
 
 #: application/config/ConfigJson.php:52 application/config/ConfigPhp.php:131
 msgid ""
 "Shaarli could not create the config file. Please make sure Shaarli has the "
 "right to write in the folder is it installed in."
-msgstr "Shaarli 無法建立配置檔案。請確保 Shaarli 有權寫入其所在的資料夾。"
+msgstr "Shaarli 無法建立設定檔。請確保 Shaarli 有權寫入其所在的資料夾。"
 
 #: application/config/ConfigManager.php:137
 #: application/config/ConfigManager.php:164
@@ -239,7 +239,7 @@ msgstr "無效的設定鍵值。預期字串，但得到："
 #: application/config/exception/MissingFieldConfigException.php:20
 #, php-format
 msgid "Configuration value is required for %s"
-msgstr "%s 需要配置值"
+msgstr "%s 需要設定值"
 
 #: application/config/exception/PluginConfigOrderException.php:15
 msgid "An error occurred while trying to save plugins loading order."
@@ -247,11 +247,11 @@ msgstr "嘗試儲存外掛載入順序時出錯。"
 
 #: application/config/exception/UnauthorizedConfigException.php:15
 msgid "You are not authorized to alter config."
-msgstr "您無權更改配置。"
+msgstr "您無權更改設定。"
 
 #: application/exceptions/IOException.php:23
 msgid "Error accessing"
-msgstr "訪問出錯"
+msgstr "存取出錯"
 
 #: application/feed/FeedBuilder.php:174
 msgid "Direct link"
@@ -266,7 +266,7 @@ msgstr "永久連結"
 #: application/front/controller/admin/ConfigureController.php:56
 #: tmp/configure.b91ef64efc3688266305ea9b42e5017e.rtpl.php:24
 msgid "Configure"
-msgstr "配置"
+msgstr "設定"
 
 #: application/front/controller/admin/ConfigureController.php:106
 #: application/legacy/LegacyUpdater.php:539
@@ -282,11 +282,11 @@ msgstr "請進行同步。"
 #: application/front/controller/admin/ConfigureController.php:119
 #: application/front/controller/visitor/InstallController.php:154
 msgid "Error while writing config file after configuration update."
-msgstr "更新配置後寫入配置檔案時出錯。"
+msgstr "更新設定後寫入設定檔時出錯。"
 
 #: application/front/controller/admin/ConfigureController.php:128
 msgid "Configuration was saved."
-msgstr "已儲存配置。"
+msgstr "已儲存設定。"
 
 #: application/front/controller/admin/ExportController.php:26
 #: tmp/export.b91ef64efc3688266305ea9b42e5017e.rtpl.php:64
@@ -355,7 +355,7 @@ msgstr "更改密碼"
 
 #: application/front/controller/admin/PasswordController.php:55
 msgid "You must provide the current and new password to change it."
-msgstr "您必須提供當前密碼和新密碼才能更改。"
+msgstr "您必須提供目前密碼和新密碼才能更改。"
 
 #: application/front/controller/admin/PasswordController.php:71
 msgid "The old password is not correct."
@@ -375,11 +375,11 @@ msgstr "設定儲存成功。"
 
 #: application/front/controller/admin/PluginsController.php:79
 msgid "Error while saving plugin configuration: "
-msgstr "儲存外掛配置出錯："
+msgstr "儲存外掛設定出錯："
 
 #: application/front/controller/admin/ServerController.php:35
 msgid "Check disabled"
-msgstr "已禁用檢查"
+msgstr "已停用檢查"
 
 #: application/front/controller/admin/ServerController.php:62
 #: tmp/server.b91ef64efc3688266305ea9b42e5017e.rtpl.php:14
@@ -411,7 +411,7 @@ msgstr "提供的書籤 ID 無效。"
 #: application/front/controller/admin/ShaarePublishController.php:82
 #, php-format
 msgid "Bookmark with identifier %s could not be found."
-msgstr "沒有找到有 %s 識別符號的書籤。"
+msgstr "找不到識別碼為 %s 的書籤。"
 
 #: application/front/controller/admin/ShaareManageController.php:105
 msgid "Invalid visibility provided."
@@ -487,7 +487,7 @@ msgstr "發生意外錯誤。"
 
 #: application/front/controller/visitor/ErrorNotFoundController.php:25
 msgid "Requested page could not be found."
-msgstr "請求的頁面未找到。"
+msgstr "找不到所請求的頁面。"
 
 #: application/front/controller/visitor/InstallController.php:70
 msgid "Install Shaarli"
@@ -506,13 +506,13 @@ msgid ""
 msgstr ""
 "<pre>您的伺服器上工作階段似乎不能正常工作。<br>請確保您的 PHP 設定中變數 \"session.save_path\" "
 "設定正確並且您有權寫入。<br>目前指向 "
-"%s。<br>在某些瀏覽器上，透過主機名稱（如\"localhost\"）或任何沒有點的自定義主機名稱訪問伺服器會導致 Cookie "
-"儲存失敗。我們建議透過您的 IP 位址或標準的域名訪問您的伺服器。<br></pre>"
+"%s。<br>在某些瀏覽器上，透過主機名稱（如\"localhost\"）或任何沒有點的自訂主機名稱存取伺服器會導致 Cookie "
+"儲存失敗。我們建議透過您的 IP 位址或標準的域名存取您的伺服器。<br></pre>"
 
 #: application/front/controller/visitor/InstallController.php:162
 msgid ""
 "Shaarli is now configured. Please login and start shaaring your bookmarks!"
-msgstr "Shaarli 已配置就緒。登入並開始記錄你的書籤！"
+msgstr "Shaarli 已設定就緒。登入並開始記錄你的書籤！"
 
 #: application/front/controller/visitor/InstallController.php:176
 msgid "Insufficient permissions:"
@@ -539,7 +539,7 @@ msgstr "標籤 "
 
 #: application/front/exceptions/AlreadyInstalledException.php:11
 msgid "Shaarli has already been installed. Login to edit the configuration."
-msgstr "Shaarli 已安裝完畢。登入以編輯配置。"
+msgstr "Shaarli 已安裝完畢。登入以編輯設定。"
 
 #: application/front/exceptions/LoginBannedException.php:11
 msgid ""
@@ -552,7 +552,7 @@ msgstr "不能在公開的 Shaarli 上更改密碼。"
 
 #: application/front/exceptions/ThumbnailsDisabledException.php:11
 msgid "Picture wall unavailable (thumbnails are disabled)."
-msgstr "圖片牆不可用（縮圖已禁用）。"
+msgstr "圖片牆不可用（縮圖已停用）。"
 
 #: application/front/exceptions/WrongTokenException.php:16
 msgid "Wrong token."
@@ -587,11 +587,11 @@ msgstr "檔案不可寫"
 msgid ""
 "Lock can not be acquired on the datastore. You might encounter concurrent "
 "access issues."
-msgstr "無法獲得資料庫鎖。您可能會遇到併發訪問問題。"
+msgstr "無法獲得資料庫鎖。您可能會遇到同時存取問題。"
 
 #: application/helper/ApplicationUtils.php:298
 msgid "Configuration parsing"
-msgstr "配置解析"
+msgstr "設定解析"
 
 #: application/helper/ApplicationUtils.php:299
 msgid "Slim Framework (routing, etc.)"
@@ -667,7 +667,7 @@ msgid ""
 msgstr ""
 "歡迎使用 Shaarli！這是你的第一個公開書籤。如要編輯或刪除它，您必須先登入。\n"
 "\n"
-"要了解如何使用 Shaarli，請查閱本頁底部的“文件”連結。\n"
+"要了解如何使用 Shaarli，請查閱本頁底部的「文件」連結。\n"
 "\n"
 "您使用社群支援的原始Shaarli專案的版本，由Sebastien Sauvage。"
 
@@ -715,7 +715,7 @@ msgstr " [外掛不相容]："
 #: application/plugin/exception/PluginFileNotFoundException.php:22
 #, php-format
 msgid "Plugin \"%s\" files not found."
-msgstr "未找到外掛檔案“%s”。"
+msgstr "找不到外掛檔案「%s」。"
 
 #: application/render/PageCacheManager.php:33
 #, php-format
@@ -741,7 +741,7 @@ msgstr "新增連結"
 
 #: plugins/addlink_toolbar/addlink_toolbar.php:52
 msgid "Adds the addlink input on the linklist page."
-msgstr "在連結列表頁面上提供一個“新增連結”輸入框。"
+msgstr "在連結清單頁面上提供一個「新增連結」輸入框。"
 
 #: plugins/archiveorg/archiveorg.php:29
 msgid "View on archive.org"
@@ -755,7 +755,7 @@ msgstr "為每個連結新增一個 Archive.org 圖示。"
 msgid ""
 "Default colors plugin error: This plugin is active and no custom color is "
 "configured."
-msgstr "預設顏色外掛錯誤：此外掛處於活動狀態，並且沒有配置自定義顏色。"
+msgstr "預設顏色外掛錯誤：此外掛處於活動狀態，並且沒有設定自訂顏色。"
 
 #: plugins/default_colors/default_colors.php:127
 msgid "Override default theme colors. Use any CSS valid color."
@@ -771,13 +771,13 @@ msgstr "背景顏色（淺灰）"
 
 #: plugins/default_colors/default_colors.php:130
 msgid "Dark main color (e.g. visited links)"
-msgstr "深主色（例如已訪問的連結）"
+msgstr "深主色（例如已造訪的連結）"
 
 #: plugins/demo_plugin/demo_plugin.php:528
 msgid ""
 "A demo plugin covering all use cases for template designers and plugin "
 "developers."
-msgstr "Demo 演示外掛，供模板設計人員和外掛開發人員，涵蓋所有用法。"
+msgstr "Demo 演示外掛，供範本設計人員和外掛開發人員，涵蓋所有用法。"
 
 #: plugins/demo_plugin/demo_plugin.php:529
 msgid "This is a parameter dedicated to the demo plugin. It'll be suffixed."
@@ -791,7 +791,7 @@ msgstr "其他演示引數"
 msgid ""
 "Isso plugin error: Please define the \"ISSO_SERVER\" setting in the plugin "
 "administration page."
-msgstr "Isso 外掛錯誤：請在外掛管理頁面中定義“ISSO_SERVER”設定。"
+msgstr "Isso 外掛錯誤：請在外掛管理頁面中定義「ISSO_SERVER」設定。"
 
 #: plugins/isso/isso.php:92
 msgid "Let visitor comment your shaares on permalinks with Isso."
@@ -799,7 +799,7 @@ msgstr "讓訪客透過 Isso 基於您的記錄的永久連結留下評論。"
 
 #: plugins/isso/isso.php:93
 msgid "Isso server URL (without 'http://')"
-msgstr "Isso 伺服器網址（無“http://”）"
+msgstr "Isso 伺服器網址（無「http://」）"
 
 #: plugins/piwik/piwik.php:24
 msgid ""
@@ -858,7 +858,7 @@ msgstr "為每個連結新增一個 QR 碼（二維碼）圖示。"
 msgid ""
 "Wallabag plugin error: Please define the \"WALLABAG_URL\" setting in the "
 "plugin administration page."
-msgstr "Wallabag 外掛錯誤：請在外掛管理頁面中定義“WALLABAG_URL”設定。"
+msgstr "Wallabag 外掛錯誤：請在外掛管理頁面中定義「WALLABAG_URL」設定。"
 
 #: plugins/wallabag/wallabag.php:49
 msgid "Save to wallabag"
@@ -886,14 +886,14 @@ msgstr "批次建立"
 
 #: tmp/addlink.b91ef64efc3688266305ea9b42e5017e.rtpl.php:40
 msgid "Metadata asynchronous retrieval is disabled."
-msgstr "後設資料非同步檢索已禁用。"
+msgstr "後設資料非同步檢索已停用。"
 
 #: tmp/addlink.b91ef64efc3688266305ea9b42e5017e.rtpl.php:42
 msgid ""
 "We recommend that you enable the setting <em>general > "
 "enable_async_metadata</em> in your configuration file to use bulk link "
 "creation."
-msgstr "我們建議您在配置中啟用 <em>常規 > enable_async_metadata</em> 以進行批次的連結建立。"
+msgstr "我們建議您在設定中啟用 <em>常規 > enable_async_metadata</em> 以進行批次的連結建立。"
 
 #: tmp/addlink.b91ef64efc3688266305ea9b42e5017e.rtpl.php:56
 msgid "Shaare multiple new links"
@@ -919,7 +919,7 @@ msgstr "新增連結"
 
 #: tmp/changepassword.b91ef64efc3688266305ea9b42e5017e.rtpl.php:16
 msgid "Current password"
-msgstr "當前密碼"
+msgstr "目前密碼"
 
 #: tmp/changepassword.b91ef64efc3688266305ea9b42e5017e.rtpl.php:19
 msgid "New password"
@@ -957,7 +957,7 @@ msgstr "您也可以在這裡編輯標籤："
 
 #: tmp/changetag.b91ef64efc3688266305ea9b42e5017e.rtpl.php:40
 msgid "tag list"
-msgstr "標籤列表"
+msgstr "標籤清單"
 
 #: tmp/changetag.b91ef64efc3688266305ea9b42e5017e.rtpl.php:47
 msgid "Change tags separator"
@@ -965,7 +965,7 @@ msgstr "更改標籤分隔符"
 
 #: tmp/changetag.b91ef64efc3688266305ea9b42e5017e.rtpl.php:50
 msgid "Your current tag separator is"
-msgstr "您當前的標籤分隔符是"
+msgstr "您目前的標籤分隔符是"
 
 #: tmp/changetag.b91ef64efc3688266305ea9b42e5017e.rtpl.php:53
 msgid "New separator"
@@ -1020,7 +1020,7 @@ msgstr "城市"
 
 #: tmp/configure.b91ef64efc3688266305ea9b42e5017e.rtpl.php:191
 msgid "Disable session cookie hijacking protection"
-msgstr "禁用工作階段 Cookie 劫持防護"
+msgstr "停用工作階段 Cookie 劫持防護"
 
 #: tmp/configure.b91ef64efc3688266305ea9b42e5017e.rtpl.php:193
 msgid "Check this if you get disconnected or if your IP address changes often"
@@ -1423,7 +1423,7 @@ msgstr "沒有已啟用的外掛。"
 #: tmp/pluginsadmin.b91ef64efc3688266305ea9b42e5017e.rtpl.php:40
 #: tmp/pluginsadmin.b91ef64efc3688266305ea9b42e5017e.rtpl.php:73
 msgid "Disable"
-msgstr "禁用"
+msgstr "停用"
 
 #: tmp/pluginsadmin.b91ef64efc3688266305ea9b42e5017e.rtpl.php:41
 #: tmp/pluginsadmin.b91ef64efc3688266305ea9b42e5017e.rtpl.php:74
@@ -1446,11 +1446,11 @@ msgstr "排序"
 
 #: tmp/pluginsadmin.b91ef64efc3688266305ea9b42e5017e.rtpl.php:86
 msgid "Disabled Plugins"
-msgstr "已禁用的外掛"
+msgstr "已停用的外掛"
 
 #: tmp/pluginsadmin.b91ef64efc3688266305ea9b42e5017e.rtpl.php:91
 msgid "No plugin disabled."
-msgstr "沒有已禁用外掛。"
+msgstr "沒有已停用外掛。"
 
 #: tmp/pluginsadmin.b91ef64efc3688266305ea9b42e5017e.rtpl.php:97
 #: tmp/pluginsadmin.b91ef64efc3688266305ea9b42e5017e.rtpl.php:122
@@ -1467,7 +1467,7 @@ msgstr "見文件"
 
 #: tmp/pluginsadmin.b91ef64efc3688266305ea9b42e5017e.rtpl.php:150
 msgid "Plugin configuration"
-msgstr "外掛配置"
+msgstr "外掛設定"
 
 #: tmp/pluginsadmin.b91ef64efc3688266305ea9b42e5017e.rtpl.php:195
 msgid "No parameter available."
@@ -1503,7 +1503,7 @@ msgstr "版本"
 
 #: tmp/server.b91ef64efc3688266305ea9b42e5017e.rtpl.php:71
 msgid "Current version"
-msgstr "當前版本"
+msgstr "目前版本"
 
 #: tmp/server.b91ef64efc3688266305ea9b42e5017e.rtpl.php:80
 msgid "Latest release"
@@ -1511,7 +1511,7 @@ msgstr "最新版本"
 
 #: tmp/server.b91ef64efc3688266305ea9b42e5017e.rtpl.php:84
 msgid "Visit releases page on Github"
-msgstr "訪問 Github 上的釋出頁面"
+msgstr "造訪 Github 上的釋出頁面"
 
 #: tmp/server.b91ef64efc3688266305ea9b42e5017e.rtpl.php:92
 msgid "Thumbnails"
@@ -1598,7 +1598,7 @@ msgstr "列出帶有這些標籤的所有連結"
 
 #: tmp/tag.list.b91ef64efc3688266305ea9b42e5017e.rtpl.php:19
 msgid "Tag list"
-msgstr "標籤列表"
+msgstr "標籤清單"
 
 #: tmp/tag.sort.cedf684561d925457130839629000a81.rtpl.php:3
 msgid "Sort by:"
@@ -1626,15 +1626,15 @@ msgstr "更改 Shaarli 的設定：標題、時區等。"
 
 #: tmp/tools.b91ef64efc3688266305ea9b42e5017e.rtpl.php:17
 msgid "Configure your Shaarli"
-msgstr "配置 Shaarli"
+msgstr "設定 Shaarli"
 
 #: tmp/tools.b91ef64efc3688266305ea9b42e5017e.rtpl.php:21
 msgid "Enable, disable and configure plugins"
-msgstr "啟用、禁用和配置外掛"
+msgstr "啟用、停用和設定外掛"
 
 #: tmp/tools.b91ef64efc3688266305ea9b42e5017e.rtpl.php:27
 msgid "Check instance's server configuration"
-msgstr "檢查本例項的伺服器配置"
+msgstr "檢查本例項的伺服器設定"
 
 #: tmp/tools.b91ef64efc3688266305ea9b42e5017e.rtpl.php:34
 msgid "Change your password"
@@ -1668,7 +1668,7 @@ msgstr "匯出資料庫"
 msgid ""
 "Drag one of these button to your bookmarks toolbar or right-click it and "
 "\"Bookmark This Link\""
-msgstr "拖拽下方的按鈕到您的書籤工具欄，或者右擊它並選擇“將連結加入書籤”"
+msgstr "拖拽下方的按鈕到您的書籤工具欄，或者右擊它並選擇「將連結加入書籤」"
 
 #: tmp/tools.b91ef64efc3688266305ea9b42e5017e.rtpl.php:78
 msgid "then click on the bookmarklet in any page you want to share."
@@ -1679,11 +1679,11 @@ msgstr "然後在處於任何您想記錄或分享的頁面時，按一下已新
 msgid ""
 "Drag this link to your bookmarks toolbar or right-click it and Bookmark This"
 " Link"
-msgstr "拖拽此連結到您的書籤工具欄，或者右擊它並選擇“將連結加入書籤”"
+msgstr "拖拽此連結到您的書籤工具欄，或者右擊它並選擇「將連結加入書籤」"
 
 #: tmp/tools.b91ef64efc3688266305ea9b42e5017e.rtpl.php:83
 msgid "then click ✚Shaare link button in any page you want to share"
-msgstr "然後在處於您想記錄或分享的頁面時，按一下“✚記錄連結”按鈕"
+msgstr "然後在處於您想記錄或分享的頁面時，按一下「✚記錄連結」按鈕"
 
 #: tmp/tools.b91ef64efc3688266305ea9b42e5017e.rtpl.php:92
 #: tmp/tools.b91ef64efc3688266305ea9b42e5017e.rtpl.php:114
@@ -1698,7 +1698,7 @@ msgstr "記錄連結"
 msgid ""
 "Then click ✚Add Note button anytime to start composing a private Note (text "
 "post) to your Shaarli"
-msgstr "然後隨時按一下“✚記錄便籤”按鈕，開始在您的 Shaarli 中撰寫個人便籤"
+msgstr "然後隨時按一下「✚記錄便籤」按鈕，開始在您的 Shaarli 中撰寫個人便籤"
 
 #: tmp/tools.b91ef64efc3688266305ea9b42e5017e.rtpl.php:123
 msgid "Add Note"
