@@ -161,6 +161,23 @@ class BanManager
     }
 
     /**
+     * Retrieve the resolved client IP for the given request.
+     *
+     * Returns null when the client is behind a trusted proxy but does not
+     * forward its address in HTTP headers.
+     *
+     * @param array $server $_SERVER
+     *
+     * @return string|null The IP or null if none could be extracted
+     */
+    public function getResolvedIp($server): ?string
+    {
+        $ip = $this->getIp($server);
+
+        return $ip === false ? null : $ip;
+    }
+
+    /**
      * Read a file containing banned IPs
      */
     protected function readBanFile()

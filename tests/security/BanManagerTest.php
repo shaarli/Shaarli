@@ -376,6 +376,39 @@ class BanManagerTest extends TestCase
     }
 
     /**
+     * Test retrieving the resolved IP for a direct client (not behind a proxy)
+     */
+    public function testGetResolvedIp()
+    {
+        $this->assertEquals($this->ipAddr, $this->banManager->getResolvedIp($this->server));
+    }
+
+    /**
+     * Test retrieving the resolved IP behind a trusted proxy with IP forwarding
+     */
+    public function testGetResolvedIpBehindProxy()
+    {
+        $server = [
+            'REMOTE_ADDR' => $this->trustedProxy,
+            'HTTP_X_FORWARDED_FOR' => $this->ipAddr,
+        ];
+
+        $this->assertEquals($this->ipAddr, $this->banManager->getResolvedIp($server));
+    }
+
+    /**
+     * Test retrieving the resolved IP behind a trusted proxy without IP forwarding
+     */
+    public function testGetResolvedIpBehindProxyWithoutForwarding()
+    {
+        $server = [
+            'REMOTE_ADDR' => $this->trustedProxy,
+        ];
+
+        $this->assertNull($this->banManager->getResolvedIp($server));
+    }
+
+    /**
      * Build a new instance of BanManager, which will reread the ban file.
      *
      * @return BanManager instance

@@ -297,7 +297,7 @@ class LoginManagerTest extends TestCase
     public function testCheckCredentialsWrongLogin()
     {
         $this->assertFalse(
-            $this->loginManager->checkCredentials('', 'b4dl0g1n', $this->password)
+            $this->loginManager->checkCredentials($this->server, 'b4dl0g1n', $this->password)
         );
     }
 
@@ -307,7 +307,7 @@ class LoginManagerTest extends TestCase
     public function testCheckCredentialsWrongPassword()
     {
         $this->assertFalse(
-            $this->loginManager->checkCredentials('', $this->login, 'b4dp455wd')
+            $this->loginManager->checkCredentials($this->server, $this->login, 'b4dp455wd')
         );
     }
 
@@ -317,7 +317,7 @@ class LoginManagerTest extends TestCase
     public function testCheckCredentialsWrongLoginAndPassword()
     {
         $this->assertFalse(
-            $this->loginManager->checkCredentials('', 'b4dl0g1n', 'b4dp455wd')
+            $this->loginManager->checkCredentials($this->server, 'b4dl0g1n', 'b4dp455wd')
         );
     }
 
@@ -327,8 +327,43 @@ class LoginManagerTest extends TestCase
     public function testCheckCredentialsGoodLoginAndPassword()
     {
         $this->assertTrue(
-            $this->loginManager->checkCredentials('', $this->login, $this->password)
+            $this->loginManager->checkCredentials($this->server, $this->login, $this->password)
         );
+    }
+
+    /**
+     * Check user credentials - the logged IP is the resolved client IP, not the raw identifier
+     */
+    public function testCheckCredentialsLogsResolvedIp(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(static::once())->method('info')->with(
+            static::callback(function (string $line) {
+                return str_contains($line, '- 10.9.8.7 - Login failed for user ');
+            })
+        );
+
+        $realBanManager = new BanManager(
+            [$this->trustedProxy],
+            2,
+            3600,
+            $this->banFile,
+            $this->createMock(LoggerInterface::class)
+        );
+        $loginManager = new LoginManager(
+            $this->configManager,
+            $this->sessionManager,
+            $this->cookieManager,
+            $realBanManager,
+            $logger
+        );
+
+        $server = [
+            'REMOTE_ADDR' => $this->trustedProxy,
+            'HTTP_X_FORWARDED_FOR' => '10.9.8.7',
+        ];
+
+        $this->assertFalse($loginManager->checkCredentials($server, $this->login, 'b4dp455wd'));
     }
 
     /**
@@ -338,7 +373,7 @@ class LoginManagerTest extends TestCase
     {
         $this->configManager->set('ldap.host', 'dummy');
         $this->assertFalse(
-            $this->loginManager->checkCredentials('', $this->login, $this->password)
+            $this->loginManager->checkCredentials($this->server, $this->login, $this->password)
         );
     }
 
