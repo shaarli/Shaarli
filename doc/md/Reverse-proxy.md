@@ -47,7 +47,7 @@ If your proxy instead passes a client-supplied `X-Forwarded-For` header through 
 If `trusted_proxies` is configured but no usable `X-Forwarded-For` value arrives (for example the proxy does not set the header), Shaarli cannot determine the client IP:
 
 - Login IP bans are **disabled** for those requests.
-- Log lines contain an empty IP field (`[date] [level] -  - message` instead of `[date] [level] - <ip> - message`), so the fail2ban filter documented in [Server configuration](Server-configuration.md#fail2ban) will not match them either.
+- Log lines omit the IP field entirely (`[date] [level] message` instead of `[date] [level] - <ip> - message`), so the fail2ban filter documented in [Server configuration](Server-configuration.md#fail2ban) will not match them either.
 
 If you see log lines without a usable IP, or bans that never trigger, verify that your proxy sends `X-Forwarded-For` and that its address is correctly listed in `trusted_proxies`.
 
