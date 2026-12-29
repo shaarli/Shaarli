@@ -16,6 +16,9 @@ use Shaarli\Helper\FileUtils;
  */
 class BanManager
 {
+    private const UNRESOLVED_IP_WARNING = 'Unable to resolve client IP: request received from a trusted proxy'
+        . ' without a usable X-Forwarded-For address - login IP bans are disabled for this request';
+
     /** @var array List of allowed proxies IP */
     protected $trustedProxies;
 
@@ -65,9 +68,11 @@ class BanManager
     public function handleFailedAttempt($server)
     {
         $ip = $this->getIp($server);
-        // the IP is behind a trusted forward proxy, but is not forwarded
-        // in the HTTP headers, so we do nothing
+        // getIp() returns an empty value when the client is behind a trusted
+        // proxy which does not forward its address in HTTP headers
         if (empty($ip)) {
+            $this->logger->warning(self::UNRESOLVED_IP_WARNING);
+
             return;
         }
 
@@ -115,9 +120,11 @@ class BanManager
     public function isBanned($server)
     {
         $ip = $this->getIp($server);
-        // the IP is behind a trusted forward proxy, but is not forwarded
-        // in the HTTP headers, so we allow the authentication attempt.
+        // getIp() returns an empty value when the client is behind a trusted
+        // proxy which does not forward its address in HTTP headers
         if (empty($ip)) {
+            $this->logger->warning(self::UNRESOLVED_IP_WARNING);
+
             return false;
         }
 

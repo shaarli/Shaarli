@@ -137,6 +137,26 @@ class BanManagerTest extends TestCase
     }
 
     /**
+     * Test failed attempt behind a trusted proxy without IP forwarding logs a warning.
+     */
+    public function testHandleFailedAttemptBehindProxyWithoutForwardingLogsWarning()
+    {
+        $server = [
+            'REMOTE_ADDR' => $this->trustedProxy,
+        ];
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->exactly(2))
+            ->method('warning')
+            ->with($this->stringContains('Unable to resolve client IP'));
+        $banManager = $this->getNewBanManagerInstance($logger);
+
+        $banManager->handleFailedAttempt($server);
+        $banManager->handleFailedAttempt($server);
+
+        $this->assertCount(0, $banManager->getFailures());
+    }
+
+    /**
      * Test failed attempts with multiple direct IP.
      */
     public function testHandleFailedAttemptMultipleIp()
@@ -310,6 +330,23 @@ class BanManagerTest extends TestCase
     }
 
     /**
+     * Test isBanned behind a trusted proxy without IP forwarding logs a warning.
+     */
+    public function testIsBannedBehindProxyWithoutForwardingLogsWarning()
+    {
+        $server = [
+            'REMOTE_ADDR' => $this->trustedProxy,
+        ];
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())
+            ->method('warning')
+            ->with($this->stringContains('Unable to resolve client IP'));
+        $banManager = $this->getNewBanManagerInstance($logger);
+
+        $this->assertFalse($banManager->isBanned($server));
+    }
+
+    /**
      * Test isBanned with an expired ban
      */
     public function testLiftBan()
@@ -413,14 +450,14 @@ class BanManagerTest extends TestCase
      *
      * @return BanManager instance
      */
-    protected function getNewBanManagerInstance()
+    protected function getNewBanManagerInstance(?LoggerInterface $logger = null)
     {
         return new BanManager(
             [$this->trustedProxy],
             3,
             1800,
             $this->banFile,
-            $this->createMock(LoggerInterface::class)
+            $logger ?? $this->createMock(LoggerInterface::class)
         );
     }
 }
