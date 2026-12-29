@@ -6,6 +6,32 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ------------------------
 
+## [v0.18.0](https://github.com/shaarli/Shaarli/releases/tag/v0.18.0) - 2026-12-29
+
+The `curl` PHP extension is now required for automatic metadata fetching and update checks. Without the extension, these features will be disabled.
+
+### Security
+
+- prevent open redirect bypasses in referer URL validation (GHSA-22v9-5h5f-jfvg)
+- block RFC 6598 shared address space (CGNAT/Tailscale) in SSRF protection (GHSA-6q4r-g3f2-crwq)
+- remove the no-curl HTTP fallback path that bypassed SSRF protection (GHSA-8f5j-rjmf-xw62)
+
+### Changed
+
+- log the resolved client IP (trusted_proxies/X-Forwarded-For aware) in login messages so fail2ban can match it behind a reverse proxy
+- log a warning when login bans are disabled by an unresolvable client IP
+- update vulnerable npm build dependencies (postcss-selector-parser)
+
+### Fixed
+
+- fix HTTP 500 on malformed referer URLs in the add/remove tag endpoints
+- doc: clarify security claims about password storage and data file protection
+- doc: document trusted proxy and X-Forwarded-For requirements
+
+**Full Changelog**: https://github.com/shaarli/Shaarli/compare/v0.17.0...v0.18.0
+
+------------------------
+
 ## [v0.17.0](https://github.com/shaarli/Shaarli/releases/tag/v0.17.0) - 2026-12-22
 
 ### Removed

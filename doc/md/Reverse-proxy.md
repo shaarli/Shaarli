@@ -9,7 +9,47 @@ In this example:
 - Shaarli's Fully Qualified Domain Name (FQDN) is `shaarli.mydomain.org`.
 - No HTTPS is setup on the application server, SSL termination is done at the reverse proxy.
 
-In your [Shaarli configuration](Shaarli-configuration.md) `data/config.json.php`, add the public IP of your proxy under `security.trusted_proxies`.
+## Configuring trusted proxies
+
+Shaarli needs to know which reverse proxy it runs behind so that it can identify the real client IP address. This is required for login brute-force protection (IP bans) and for [fail2ban](Server-configuration.md#fail2ban) to work.
+
+In your [Shaarli configuration](Shaarli-configuration.md) `data/config.json.php`, add the IP address of your proxy under `security.trusted_proxies`:
+
+```json
+"security": {
+    "trusted_proxies": ["1.2.3.4"]
+}
+```
+
+### Which IP address to use
+
+`trusted_proxies` must contain the address Shaarli sees in `REMOTE_ADDR` for requests coming from your proxy, i.e. the *direct peer* of the connection, not necessarily the proxy's public IP:
+
+- Proxy on the same machine as Shaarli: usually `127.0.0.1` or the proxy's LAN address.
+- Shaarli in a Docker container with the proxy connecting through a published port (for example `--publish 127.0.0.1:10080:80`): requests arrive from the Docker bridge gateway (typically `172.17.0.1`), not from the machine's public IP.
+
+If you are unsure which address to use, temporarily leave `trusted_proxies` empty and check `data/log.txt`: every request will appear to come from your proxy's address; use that value.
+
+### How Shaarli resolves the client IP
+
+When a request comes from an IP listed in `trusted_proxies`, Shaarli reads the `X-Forwarded-For` header and uses the **right-most entry that is not a trusted proxy** as the client IP.
+
+This means your proxy **must append** the real client IP to any existing `X-Forwarded-For` value (or overwrite it). All three examples below do this correctly:
+
+- Apache HTTPD's `mod_proxy` adds `X-Forwarded-For` by default and appends to any value sent by the client.
+- HAProxy's `option forwardfor` appends the client IP to the existing header.
+- Nginx's `$proxy_add_x_forwarded_for` appends `$remote_addr` to any existing value.
+
+If your proxy instead passes a client-supplied `X-Forwarded-For` header through unchanged, an attacker can spoof arbitrary source IPs: they can bypass Shaarli's login IP bans and cause fail2ban to ban other hosts. Never configure a proxy to forward untrusted `X-Forwarded-For` values as-is.
+
+### When the client IP cannot be resolved
+
+If `trusted_proxies` is configured but no usable `X-Forwarded-For` value arrives (for example the proxy does not set the header), Shaarli cannot determine the client IP:
+
+- Login IP bans are **disabled** for those requests.
+- Log lines omit the IP field entirely (`[date] [level] message` instead of `[date] [level] - <ip> - message`), so the fail2ban filter documented in [Server configuration](Server-configuration.md#fail2ban) will not match them either.
+
+If you see log lines without a usable IP, or bans that never trigger, verify that your proxy sends `X-Forwarded-For` and that its address is correctly listed in `trusted_proxies`.
 
 See also [proxy-related](https://github.com/shaarli/Shaarli/issues?utf8=%E2%9C%93&q=label%3Aproxy+) issues.
 

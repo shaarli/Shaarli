@@ -137,6 +137,26 @@ class BanManagerTest extends TestCase
     }
 
     /**
+     * Test failed attempt behind a trusted proxy without IP forwarding logs a warning.
+     */
+    public function testHandleFailedAttemptBehindProxyWithoutForwardingLogsWarning()
+    {
+        $server = [
+            'REMOTE_ADDR' => $this->trustedProxy,
+        ];
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->exactly(2))
+            ->method('warning')
+            ->with($this->stringContains('Unable to resolve client IP'));
+        $banManager = $this->getNewBanManagerInstance($logger);
+
+        $banManager->handleFailedAttempt($server);
+        $banManager->handleFailedAttempt($server);
+
+        $this->assertCount(0, $banManager->getFailures());
+    }
+
+    /**
      * Test failed attempts with multiple direct IP.
      */
     public function testHandleFailedAttemptMultipleIp()
@@ -310,6 +330,23 @@ class BanManagerTest extends TestCase
     }
 
     /**
+     * Test isBanned behind a trusted proxy without IP forwarding logs a warning.
+     */
+    public function testIsBannedBehindProxyWithoutForwardingLogsWarning()
+    {
+        $server = [
+            'REMOTE_ADDR' => $this->trustedProxy,
+        ];
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())
+            ->method('warning')
+            ->with($this->stringContains('Unable to resolve client IP'));
+        $banManager = $this->getNewBanManagerInstance($logger);
+
+        $this->assertFalse($banManager->isBanned($server));
+    }
+
+    /**
      * Test isBanned with an expired ban
      */
     public function testLiftBan()
@@ -376,18 +413,51 @@ class BanManagerTest extends TestCase
     }
 
     /**
+     * Test retrieving the resolved IP for a direct client (not behind a proxy)
+     */
+    public function testGetResolvedIp()
+    {
+        $this->assertEquals($this->ipAddr, $this->banManager->getResolvedIp($this->server));
+    }
+
+    /**
+     * Test retrieving the resolved IP behind a trusted proxy with IP forwarding
+     */
+    public function testGetResolvedIpBehindProxy()
+    {
+        $server = [
+            'REMOTE_ADDR' => $this->trustedProxy,
+            'HTTP_X_FORWARDED_FOR' => $this->ipAddr,
+        ];
+
+        $this->assertEquals($this->ipAddr, $this->banManager->getResolvedIp($server));
+    }
+
+    /**
+     * Test retrieving the resolved IP behind a trusted proxy without IP forwarding
+     */
+    public function testGetResolvedIpBehindProxyWithoutForwarding()
+    {
+        $server = [
+            'REMOTE_ADDR' => $this->trustedProxy,
+        ];
+
+        $this->assertNull($this->banManager->getResolvedIp($server));
+    }
+
+    /**
      * Build a new instance of BanManager, which will reread the ban file.
      *
      * @return BanManager instance
      */
-    protected function getNewBanManagerInstance()
+    protected function getNewBanManagerInstance(?LoggerInterface $logger = null)
     {
         return new BanManager(
             [$this->trustedProxy],
             3,
             1800,
             $this->banFile,
-            $this->createMock(LoggerInterface::class)
+            $logger ?? $this->createMock(LoggerInterface::class)
         );
     }
 }

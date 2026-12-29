@@ -55,7 +55,7 @@ Extension | Required? | Usage
 [`php-zlib`](https://www.php.net/manual/en/book.zlib.php) | required (bundled with most PHP installation) | Datastore I/O compression
 [`php-gd`](https://www.php.net/manual/en/book.image.php) | optional | required to use thumbnails
 [`php-intl`](https://www.php.net/manual/en/book.intl.php) | optional | localized text sorting (e.g. `e->è->f`)
-[`php-curl`](https://www.php.net/manual/en/book.curl.php) | optional | using cURL for fetching webpages and thumbnails in a more robust way
+[`php-curl`](https://www.php.net/manual/en/book.curl.php) | optional | required to fetch remote web pages (automatic bookmark metadata and update checks); without it, these features are disabled
 [`php-gettext`](https://www.php.net/manual/en/book.gettext.php) | optional | Use the translation system in gettext mode (faster)
 [`php-ldap`](https://www.php.net/manual/en/book.ldap.php) | optional | LDAP login support
 
@@ -433,6 +433,8 @@ bantime = -1
 ```
 
 Then restart the service: `sudo systemctl restart fail2ban`
+
+If Shaarli runs behind a reverse proxy, make sure the real client IP reaches Shaarli's logs: log lines without a usable IP address will never match this filter. See [Reverse proxy](Reverse-proxy.md) configuration.
 
 
 ## What next?

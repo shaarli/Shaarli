@@ -66,7 +66,7 @@ class LoginController extends ShaarliVisitorController
 
         if (
             !$this->container->loginManager->checkCredentials(
-                client_ip_id($this->container->environment),
+                $this->container->environment,
                 $request->getParam('login'),
                 $request->getParam('password')
             )

@@ -109,11 +109,12 @@ function is_safe_url($url)
 }
 
 /**
- * Check if an IPv4 address is private, loopback, link-local, or reserved.
+ * Check if an IPv4 address is not globally routable (private, loopback,
+ * link-local, reserved, or shared/CGNAT address space).
  *
  * @param string $ip IP address to check
  *
- * @return bool true if the IP is private/reserved
+ * @return bool true if the IP is not globally routable
  */
 function is_private_ip($ip)
 {
@@ -121,5 +122,8 @@ function is_private_ip($ip)
         return true; // Not a valid IPv4 — fail closed
     }
 
-    return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+    // GLOBAL_RANGE (PHP 8.2+) allows only globally-routable unicast space:
+    // stricter than NO_PRIV_RANGE|NO_RES_RANGE, which do not cover RFC 6598
+    // shared address space (100.64.0.0/10 — CGNAT and Tailscale tailnets).
+    return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_GLOBAL_RANGE) === false;
 }

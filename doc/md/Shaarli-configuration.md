@@ -154,7 +154,7 @@ _These settings should not be edited_
 - **ban_after**: Failed login attempts before being IP banned.
 - **ban_duration**: IP ban duration in seconds.
 - **open_shaarli**: Anyone can add a new Shaare while logged out if enabled.
-- **trusted_proxies**: List of trusted IP which won't be banned after failed login attemps. Useful if Shaarli is behind a reverse proxy.
+- **trusted_proxies**: List of reverse proxy IP addresses, as seen by Shaarli in `REMOTE_ADDR`. Requests from these addresses are never banned, and Shaarli uses their `X-Forwarded-For` header to determine the real client IP for login bans and logs. See [Reverse proxy](Reverse-proxy.md) configuration.
 - **allowed_protocols**: List of allowed protocols in shaare URLs or markdown-rendered descriptions. Useful if you want to store `javascript:` links (bookmarklets) or `file:///` URIs in Shaarli (default: `["ftp", "ftps", "magnet"]`).
 
 ### Formatter
