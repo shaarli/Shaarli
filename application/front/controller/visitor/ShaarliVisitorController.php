@@ -144,11 +144,21 @@ abstract class ShaarliVisitorController
         $referer = str_replace('\\', '/', $referer);
         $currentUrl = parse_url($referer);
 
+        // parse_url() returns false on seriously malformed URLs (e.g. `///evil.example`)
+        if (false === $currentUrl) {
+            return null;
+        }
+
         // If the referer is not related to Shaarli instance, reject it
-        if (
-            isset($currentUrl['host'])
-            && strpos(index_url($this->container->environment), $currentUrl['host']) === false
-        ) {
+        if (isset($currentUrl['host'])) {
+            $expectedHost = parse_url(index_url($this->container->environment), PHP_URL_HOST);
+            if (strtolower($currentUrl['host']) !== strtolower((string) $expectedHost)) {
+                return null;
+            }
+        }
+
+        // Reject scheme-relative paths (e.g. `//evil.example`) which browsers resolve to an external host
+        if (str_starts_with($currentUrl['path'] ?? '', '//')) {
             return null;
         }
 

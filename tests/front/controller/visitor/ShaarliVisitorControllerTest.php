@@ -262,4 +262,52 @@ class ShaarliVisitorControllerTest extends TestCase
         static::assertSame(302, $result->getStatusCode());
         static::assertSame(['/subfolder/'], $result->getHeader('location'));
     }
+
+    /**
+     * Test redirectFromReferer() - Same host with a scheme-relative path (`//evil.example`)
+     *                              -> rejected to prevent open redirect.
+     */
+    public function testRedirectSameHostSchemeRelativePath(): void
+    {
+        $this->container->environment['HTTP_REFERER'] = 'http://shaarli//evil.example';
+
+        $response = new Response();
+
+        $result = $this->controller->redirectFromReferer($this->request, $response);
+
+        static::assertSame(302, $result->getStatusCode());
+        static::assertSame(['/subfolder/'], $result->getHeader('location'));
+    }
+
+    /**
+     * Test redirectFromReferer() - Hostless triple-slash URL (`///evil.example`)
+     *                              -> parse_url() fails, fall back to default path without error.
+     */
+    public function testRedirectTripleSlashReferer(): void
+    {
+        $this->container->environment['HTTP_REFERER'] = '///evil.example';
+
+        $response = new Response();
+
+        $result = $this->controller->redirectFromReferer($this->request, $response);
+
+        static::assertSame(302, $result->getStatusCode());
+        static::assertSame(['/subfolder/'], $result->getHeader('location'));
+    }
+
+    /**
+     * Test redirectFromReferer() - Host which is only a substring of the Shaarli URL (`ha`)
+     *                              -> rejected by strict host comparison.
+     */
+    public function testRedirectSubstringHostReferer(): void
+    {
+        $this->container->environment['HTTP_REFERER'] = 'http://ha//evil.example';
+
+        $response = new Response();
+
+        $result = $this->controller->redirectFromReferer($this->request, $response);
+
+        static::assertSame(302, $result->getStatusCode());
+        static::assertSame(['/subfolder/'], $result->getHeader('location'));
+    }
 }
