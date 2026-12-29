@@ -246,4 +246,38 @@ class TagControllerTest extends TestCase
         // Host check rejects external host, redirects to default path
         static::assertSame(['/subfolder/'], $result->getHeader('location'));
     }
+
+    public function testAddTagWithMalformedRefererFallsBackToDefault(): void
+    {
+        $this->container->environment['HTTP_REFERER'] = '///evil.example';
+
+        $request = $this->createMock(Request::class);
+        $response = new Response();
+
+        $tags = ['newTag' => 'abc'];
+
+        $result = $this->controller->addTag($request, $response, $tags);
+
+        static::assertInstanceOf(Response::class, $result);
+        static::assertSame(302, $result->getStatusCode());
+        // Malformed referer is rejected, redirects to default path instead of raising an error
+        static::assertSame(['/subfolder/'], $result->getHeader('location'));
+    }
+
+    public function testRemoveTagWithMalformedRefererFallsBackToDefault(): void
+    {
+        $this->container->environment['HTTP_REFERER'] = '///evil.example';
+
+        $request = $this->createMock(Request::class);
+        $response = new Response();
+
+        $tags = ['tag' => 'abc'];
+
+        $result = $this->controller->removeTag($request, $response, $tags);
+
+        static::assertInstanceOf(Response::class, $result);
+        static::assertSame(302, $result->getStatusCode());
+        // Malformed referer is rejected, redirects to default path instead of raising an error
+        static::assertSame(['/subfolder/'], $result->getHeader('location'));
+    }
 }
