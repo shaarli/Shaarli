@@ -192,7 +192,7 @@ abstract class ShaarliVisitorController
         }
 
         // Prevent redirection loop
-        if (isset($currentUrl)) {
+        if (null !== $currentUrl) {
             foreach ($clearParams as $value) {
                 unset($params[$value]);
             }
