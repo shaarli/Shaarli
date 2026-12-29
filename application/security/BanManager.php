@@ -181,7 +181,7 @@ class BanManager
     {
         $ip = $this->getIp($server);
 
-        return $ip === false ? null : $ip;
+        return empty($ip) ? null : $ip;
     }
 
     /**
