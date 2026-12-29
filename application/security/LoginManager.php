@@ -136,14 +136,17 @@ class LoginManager
     /**
      * Check user credentials are valid
      *
-     * @param string $clientIpId Client IP address identifier
-     * @param string $login      Username
-     * @param string $password   Password
+     * @param array  $server   The $_SERVER array
+     * @param string $login    Username
+     * @param string $password Password
      *
      * @return bool true if the provided credentials are valid, false otherwise
      */
-    public function checkCredentials($clientIpId, $login, $password)
+    public function checkCredentials($server, $login, $password)
     {
+        // The IP logged for fail2ban compatibility must match the one used for bans
+        $clientIp = $this->banManager->getResolvedIp($server);
+
         // Check credentials
         try {
             $useLdapLogin = !empty($this->configManager->get('ldap.host'));
@@ -154,16 +157,16 @@ class LoginManager
                     || (true === $useLdapLogin && $this->checkCredentialsFromLdap($login, $password))
                 )
             ) {
-                $this->sessionManager->storeLoginInfo($clientIpId);
-                $this->logger->info(format_log('Login successful', $clientIpId));
+                $this->sessionManager->storeLoginInfo(client_ip_id($server));
+                $this->logger->info(format_log('Login successful', $clientIp));
 
                 return true;
             }
         } catch (Exception $exception) {
-            $this->logger->info(format_log('Exception while checking credentials: ' . $exception, $clientIpId));
+            $this->logger->info(format_log('Exception while checking credentials: ' . $exception, $clientIp));
         }
 
-        $this->logger->info(format_log('Login failed for user ' . $login, $clientIpId));
+        $this->logger->info(format_log('Login failed for user ' . $login, $clientIp));
 
         return false;
     }

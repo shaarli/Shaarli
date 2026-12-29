@@ -434,6 +434,8 @@ bantime = -1
 
 Then restart the service: `sudo systemctl restart fail2ban`
 
+If Shaarli runs behind a reverse proxy, make sure the real client IP reaches Shaarli's logs: log lines without a usable IP address will never match this filter. See [Reverse proxy](Reverse-proxy.md) configuration.
+
 
 ## What next?
 
