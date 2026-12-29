@@ -367,6 +367,43 @@ class LoginManagerTest extends TestCase
     }
 
     /**
+     * Check user credentials - a successful login logs the resolved client IP
+     * and still stores the raw client identifier for session protection
+     */
+    public function testCheckCredentialsLogsResolvedIpOnSuccess(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(static::once())->method('info')->with(
+            static::callback(function (string $line) {
+                return str_contains($line, '- 10.9.8.7 - Login successful');
+            })
+        );
+
+        $realBanManager = new BanManager(
+            [$this->trustedProxy],
+            2,
+            3600,
+            $this->banFile,
+            $this->createMock(LoggerInterface::class)
+        );
+        $loginManager = new LoginManager(
+            $this->configManager,
+            $this->sessionManager,
+            $this->cookieManager,
+            $realBanManager,
+            $logger
+        );
+
+        $server = [
+            'REMOTE_ADDR' => $this->trustedProxy,
+            'HTTP_X_FORWARDED_FOR' => '10.9.8.7',
+        ];
+
+        $this->assertTrue($loginManager->checkCredentials($server, $this->login, $this->password));
+        $this->assertEquals(client_ip_id($server), $this->session['ip']);
+    }
+
+    /**
      * Check user credentials through LDAP - server unreachable
      */
     public function testCheckCredentialsFromUnreachableLdap()
