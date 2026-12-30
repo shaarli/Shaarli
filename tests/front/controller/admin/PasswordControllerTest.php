@@ -73,6 +73,12 @@ class PasswordControllerTest extends TestCase
         });
         $this->container->conf->expects(static::once())->method('write')->with(true);
 
+        // the session ID must be rotated so stolen copies of the old cookie die with it
+        $this->container->sessionManager
+            ->expects(static::once())
+            ->method('renew')
+        ;
+
         // the current session must be re-bound to the new credentials fingerprint
         $this->container->sessionManager
             ->expects(static::once())
