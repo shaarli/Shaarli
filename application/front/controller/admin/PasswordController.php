@@ -94,6 +94,10 @@ class PasswordController extends ShaarliAdminController
             throw new ShaarliFrontException($e->getMessage(), 500, $e);
         }
 
+        // Re-bind the current session to the new credentials fingerprint so it stays valid;
+        // sessions holding the old fingerprint are invalidated on their next request.
+        $this->container->sessionManager->storeLoginInfo(client_ip_id($this->container->environment));
+
         $this->saveSuccessMessage(t('Your password has been changed'));
 
         return $response->write($this->render(TemplatePage::CHANGE_PASSWORD));
