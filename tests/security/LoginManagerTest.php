@@ -95,7 +95,14 @@ class LoginManagerTest extends TestCase
         $this->cookieManager->method('getCookieParameter')->willReturnCallback(function (string $key) {
             return $this->cookie[$key] ?? null;
         });
-        $this->sessionManager = new SessionManager($this->session, $this->configManager, 'session_path');
+        // session_regenerate_id() cannot run in CLI tests (no active session), stub it out
+        $args = [&$this->session, $this->configManager, 'session_path'];
+        $this->sessionManager = new class (...$args) extends SessionManager {
+            public function regenerateId(bool $deleteOldSession = false): bool
+            {
+                return true;
+            }
+        };
         $this->banManager = $this->createMock(BanManager::class);
         $this->loginManager = new LoginManager(
             $this->configManager,
@@ -238,10 +245,8 @@ class LoginManagerTest extends TestCase
     public function testCheckLoginStateStaySignedInWithInvalidToken()
     {
         // simulate a previous login
-        $this->session = [
-            'ip' => $this->clientIpAddress,
-            'expires_on' => time() + 100,
-        ];
+        $this->sessionManager->storeLoginInfo($this->clientIpAddress);
+        unset($this->session['username']);
         $this->loginManager->generateStaySignedInToken($this->clientIpAddress);
         $this->cookie[CookieManager::STAY_SIGNED_IN] = 'nope';
 
@@ -271,8 +276,11 @@ class LoginManagerTest extends TestCase
      */
     public function testCheckLoginStateSessionExpired()
     {
-        $this->loginManager->generateStaySignedInToken($this->clientIpAddress);
+        // simulate a previous login
+        $this->sessionManager->storeLoginInfo($this->clientIpAddress);
         $this->session['expires_on'] = time() - 100;
+
+        $this->loginManager->generateStaySignedInToken($this->clientIpAddress);
 
         $this->loginManager->checkLoginState($this->clientIpAddress);
 
@@ -284,11 +292,54 @@ class LoginManagerTest extends TestCase
      */
     public function testCheckLoginStateClientIpChanged()
     {
+        // simulate a previous login
+        $this->sessionManager->storeLoginInfo($this->clientIpAddress);
+
         $this->loginManager->generateStaySignedInToken($this->clientIpAddress);
 
         $this->loginManager->checkLoginState('10.7.157.98');
 
         $this->assertFalse($this->loginManager->isLoggedIn());
+    }
+
+    /**
+     * Check user login - the session is bound to different credentials,
+     * e.g. after a password change or from another Shaarli installation
+     * sharing the same session storage
+     */
+    public function testCheckLoginStateOtherCredentials()
+    {
+        // simulate a previous login on this installation
+        $this->sessionManager->storeLoginInfo($this->clientIpAddress);
+
+        $this->loginManager->checkLoginState($this->clientIpAddress);
+        $this->assertTrue($this->loginManager->isLoggedIn());
+
+        // simulate a password change or another installation's credentials
+        $this->configManager->set('credentials.hash', sha1('newpassword' . $this->login . $this->salt));
+
+        $this->loginManager->checkLoginState($this->clientIpAddress);
+        $this->assertFalse($this->loginManager->isLoggedIn());
+        $this->assertArrayNotHasKey('instance', $this->session);
+    }
+
+    /**
+     * Check user login - stay-signed-in logging in a session not bound to this
+     * installation renews it and drops the CSRF tokens previously generated for it
+     */
+    public function testStaySignedInDropsPreviousTokens()
+    {
+        // simulate a session whose ID and CSRF tokens are known to an attacker
+        $this->session['tokens'] = ['plantedtoken' => 1];
+
+        $this->loginManager->generateStaySignedInToken($this->clientIpAddress);
+        $this->cookie[CookieManager::STAY_SIGNED_IN] = $this->loginManager->getStaySignedInToken();
+
+        $this->loginManager->checkLoginState($this->clientIpAddress);
+
+        $this->assertTrue($this->loginManager->isLoggedIn());
+        $this->assertArrayNotHasKey('plantedtoken', $this->session['tokens']);
+        $this->assertTrue($this->sessionManager->hasValidInstance());
     }
 
     /**

@@ -106,9 +106,15 @@ class LoginManager
         if ($this->staySignedInToken === $this->cookieManager->getCookieParameter(CookieManager::STAY_SIGNED_IN)) {
             // The user client has a valid stay-signed-in cookie
             // Session information is updated with the current client information
+            // A session not bound to this installation (planted cookie, shared session storage
+            // or outdated credentials) is renewed so its ID and tokens cannot be used by anyone else
+            if (! $this->sessionManager->hasValidInstance()) {
+                $this->sessionManager->renew();
+            }
             $this->sessionManager->storeLoginInfo($clientIpId);
         } elseif (
-            $this->sessionManager->hasSessionExpired()
+            ! $this->sessionManager->hasValidInstance()
+            || $this->sessionManager->hasSessionExpired()
             || $this->sessionManager->hasClientIpChanged($clientIpId)
         ) {
             $this->sessionManager->logout();
