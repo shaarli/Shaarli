@@ -42,7 +42,8 @@ Some settings can be configured directly from a web browser by accesing the `Too
             "ftp",
             "ftps",
             "magnet"
-        ]
+        ],
+        "open_shaarli": false
     },
     "resources": {
         "data_dir": "data",
@@ -80,8 +81,7 @@ Some settings can be configured directly from a web browser by accesing the `Too
     "extras": {
         "show_atom": false,
         "hide_public_links": false,
-        "hide_timestamps": false,
-        "open_shaarli": false,
+        "hide_timestamps": false
     },
     "formatter": "markdown",
     "updates": {
@@ -153,7 +153,7 @@ _These settings should not be edited_
   It might be useful if your IP adress often changes.
 - **ban_after**: Failed login attempts before being IP banned.
 - **ban_duration**: IP ban duration in seconds.
-- **open_shaarli**: Anyone can add a new Shaare while logged out if enabled.
+- **open_shaarli**: Turn Shaarli into an open bookmarking site. When enabled, every anonymous visitor is treated as logged in: they can access the entire administration interface (configuration, plugins, import/export, …) and see all bookmarks, including private ones, and add, edit or delete Shaares and tags without an account. Note that the REST API secret displayed on the configuration page is public while this option is enabled; if you disable open_shaarli later, rotate the API secret so credentials exposed during the open period stop working.
 - **trusted_proxies**: List of reverse proxy IP addresses, as seen by Shaarli in `REMOTE_ADDR`. Requests from these addresses are never banned, and Shaarli uses their `X-Forwarded-For` header to determine the real client IP for login bans and logs. See [Reverse proxy](Reverse-proxy.md) configuration.
 - **allowed_protocols**: List of allowed protocols in shaare URLs or markdown-rendered descriptions. Useful if you want to store `javascript:` links (bookmarklets) or `file:///` URIs in Shaarli (default: `["ftp", "ftps", "magnet"]`).
 
