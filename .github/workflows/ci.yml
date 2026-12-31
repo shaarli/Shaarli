@@ -1,5 +1,7 @@
 name: Shaarli CI
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   php:
     runs-on: ubuntu-24.04
@@ -11,7 +13,9 @@ jobs:
     name: PHP ${{ matrix.php-versions }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Install Gettext
         run: |
@@ -19,7 +23,7 @@ jobs:
           sudo apt-get install -y gettext
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@2.41.0
         with:
           php-version: ${{ matrix.php-versions }}
           extensions: gd, xml, curl, mbstring, intl, gettext, ldap
@@ -68,10 +72,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v4.4.0
         with:
           node-version: 22
 
@@ -85,10 +91,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v5.6.0
         with:
           python-version: '3.10'
 
@@ -99,7 +107,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Run trivy scanner on repository (non-blocking)
         run: make test_trivy_repo TRIVY_EXIT_CODE=0

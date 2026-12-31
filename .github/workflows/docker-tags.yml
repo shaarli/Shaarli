@@ -9,23 +9,26 @@ on:
 jobs:
   docker-build:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # push the image to ghcr.io with GITHUB_TOKEN
     steps:
       - name: Get the tag name
         run: echo "REF=${GITHUB_REF##*/}" >> $GITHUB_ENV
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v3.7.0
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v3.12.0
 
       - name: Login to DockerHub
         if: github.repository == 'shaarli/Shaarli'
-        uses: docker/login-action@v2
+        uses: docker/login-action@v2.2.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Login to GitHub Container Registry
         if: github.repository == 'shaarli/Shaarli'
-        uses: docker/login-action@v2
+        uses: docker/login-action@v2.2.0
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
@@ -33,7 +36,7 @@ jobs:
 
       - name: Build and push
         id: docker_build
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v5.4.0
         with:
           push: ${{ github.repository == 'shaarli/Shaarli' }}
           platforms: linux/amd64,linux/arm64,linux/arm/v7

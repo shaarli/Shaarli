@@ -152,6 +152,13 @@ Github Actions is also used to build and push [Docker](../Docker.md) images to <
 
 See [`.github/workflows/`](https://github.com/shaarli/Shaarli/tree/master/.github/workflows).
 
+The commit of every action used by the workflows is recorded in [`.github/workflows/actions.lock`](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles). Every action a workflow uses must have an entry in it. When you add or change a `uses:` line in a workflow, update the lockfile with the [`gh actions-lock`](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies) extension of the GitHub CLI and commit it with your change:
+
+```bash
+gh extension install github/gh-actions-lock
+gh actions-lock
+```
+
 
 ## Documentation
 
