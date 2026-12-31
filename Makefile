@@ -149,7 +149,7 @@ clean:
 ### generate the AUTHORS file from Git commit information
 generate_authors:
 	@cp .github/mailmap .mailmap
-	@git shortlog -sne > AUTHORS
+	@git shortlog -sne HEAD > AUTHORS
 	@rm .mailmap
 
 ### generate phpDocumentor documentation
