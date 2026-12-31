@@ -96,6 +96,7 @@ class LoginManagerTest extends TestCase
             return $this->cookie[$key] ?? null;
         });
         // session_regenerate_id() cannot run in CLI tests (no active session), stub it out
+        // the session array is passed by reference so assertions see what LoginManager writes through the manager
         $args = [&$this->session, $this->configManager, 'session_path'];
         $this->sessionManager = new class (...$args) extends SessionManager {
             public function regenerateId(bool $deleteOldSession = false): bool
@@ -246,6 +247,7 @@ class LoginManagerTest extends TestCase
     {
         // simulate a previous login
         $this->sessionManager->storeLoginInfo($this->clientIpAddress);
+        // tripwire: without a username, the empty() assertion below proves storeLoginInfo() did not re-run
         unset($this->session['username']);
         $this->loginManager->generateStaySignedInToken($this->clientIpAddress);
         $this->cookie[CookieManager::STAY_SIGNED_IN] = 'nope';
