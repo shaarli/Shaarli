@@ -38,6 +38,7 @@ class SessionManagerTest extends TestCase
     {
         $this->conf = new FakeConfigManager([
             'credentials.login' => 'johndoe',
+            'credentials.hash' => sha1('password' . 'johndoe' . 'salt'),
             'credentials.salt' => 'salt',
             'security.session_protection_disabled' => false,
         ]);
@@ -164,6 +165,27 @@ class SessionManagerTest extends TestCase
         $this->assertGreaterThan(time(), $this->session['expires_on']);
         $this->assertEquals('ip_id', $this->session['ip']);
         $this->assertEquals('johndoe', $this->session['username']);
+        $this->assertTrue($this->sessionManager->hasValidInstance());
+    }
+
+    /**
+     * A session without an instance fingerprint is not bound to this installation
+     */
+    public function testHasValidInstanceWithoutFingerprint()
+    {
+        $this->assertFalse($this->sessionManager->hasValidInstance());
+    }
+
+    /**
+     * A session bound to different credentials is no longer valid,
+     * e.g. after a password change or from another installation
+     */
+    public function testHasValidInstanceOtherCredentials()
+    {
+        $this->sessionManager->storeLoginInfo('ip_id');
+        $this->conf->set('credentials.hash', sha1('otherpassword' . 'johndoe' . 'salt'));
+
+        $this->assertFalse($this->sessionManager->hasValidInstance());
     }
 
     /**
@@ -210,6 +232,7 @@ class SessionManagerTest extends TestCase
             'username' => 'johndoe',
             'visibility' => 'public',
             'untaggedonly' => true,
+            'instance' => 'fingerprint',
         ];
         $this->sessionManager->logout();
 
@@ -217,6 +240,7 @@ class SessionManagerTest extends TestCase
         $this->assertArrayNotHasKey('expires_on', $this->session);
         $this->assertArrayNotHasKey('username', $this->session);
         $this->assertArrayNotHasKey('visibility', $this->session);
+        $this->assertArrayNotHasKey('instance', $this->session);
         $this->assertArrayHasKey('untaggedonly', $this->session);
         $this->assertTrue($this->session['untaggedonly']);
     }

@@ -6,6 +6,27 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ------------------------
 
+## [v0.18.1](https://github.com/shaarli/Shaarli/releases/tag/v0.18.1) - 2026-12-31
+
+Logged-in users will be logged-out once after this upgrade.
+
+### Security
+
+- bind sessions to installation credentials and rotate the session ID on password change to prevent session hijacking (GHSA-xr97-gw53-crhw)
+- invalidate all other sessions when changing the password (GHSA-9w53-9vq8-6ffr)
+
+### Changed
+
+- update vulnerable npm build dependencies (js-yaml, glob)
+
+### Documentation
+
+- clarify that `open_shaarli` grants full anonymous admin access
+
+**Full Changelog**: https://github.com/shaarli/Shaarli/compare/v0.18.0...v0.18.1
+
+------------------------
+
 ## [v0.18.0](https://github.com/shaarli/Shaarli/releases/tag/v0.18.0) - 2026-12-29
 
 The `curl` PHP extension is now required for automatic metadata fetching and update checks. Without the extension, these features will be disabled.

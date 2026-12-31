@@ -143,7 +143,32 @@ class SessionManager
     {
         $this->session['ip'] = $clientIpId;
         $this->session['username'] = $this->conf->get('credentials.login');
+        $this->session['instance'] = $this->getInstanceFingerprint();
         $this->extendSession();
+    }
+
+    /**
+     * Check whether the session is bound to this installation's current credentials.
+     *
+     * Sessions created by another Shaarli instance sharing the same session storage,
+     * or before a password change, carry a different fingerprint and must not be trusted.
+     */
+    public function hasValidInstance(): bool
+    {
+        return isset($this->session['instance'])
+            && hash_equals($this->getInstanceFingerprint(), (string) $this->session['instance']);
+    }
+
+    /**
+     * Deterministic fingerprint of this installation's credentials, used to bind sessions to it.
+     */
+    private function getInstanceFingerprint(): string
+    {
+        return hash_hmac(
+            'sha256',
+            (string) $this->conf->get('credentials.hash'),
+            (string) $this->conf->get('credentials.salt')
+        );
     }
 
     /**
@@ -184,6 +209,7 @@ class SessionManager
             unset($this->session['expires_on']);
             unset($this->session['username']);
             unset($this->session['visibility']);
+            unset($this->session['instance']);
         }
     }
 
@@ -305,5 +331,17 @@ class SessionManager
     public function regenerateId(bool $deleteOldSession = false): bool
     {
         return session_regenerate_id($deleteOldSession);
+    }
+
+    /**
+     * Issue a new session ID and drop all previously generated CSRF tokens.
+     *
+     * Used when logging in from a session that is not bound to this installation:
+     * its ID may be known to an attacker, so it must not survive authentication.
+     */
+    public function renew(): void
+    {
+        $this->regenerateId(true);
+        $this->session['tokens'] = [];
     }
 }
