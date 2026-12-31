@@ -45,7 +45,10 @@ try {
 
 // Force cookie path (but do not change lifetime)
 $cookie = session_get_cookie_params();
-$cookiedir = '';
+// Use '/' for root installs: an empty path makes browsers derive the cookie
+// path from the request URL (RFC 6265), which splits sessions started under
+// different directories (e.g. /admin/) into separate cookies.
+$cookiedir = '/';
 if (dirname($_SERVER['SCRIPT_NAME']) != '/') {
     $cookiedir = dirname($_SERVER["SCRIPT_NAME"]).'/';
 }
