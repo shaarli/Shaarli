@@ -188,6 +188,7 @@ class Languages
             'jp' => t('Japanese'),
             'ru' => t('Russian'),
             'zh_CN' => t('Chinese (Simplified)'),
+            'zh_TW' => t('Chinese (Traditional)'),
         ];
     }
 }
