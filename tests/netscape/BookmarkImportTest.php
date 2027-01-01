@@ -692,4 +692,20 @@ class BookmarkImportTest extends TestCase
         $this->assertEquals(History::IMPORT, $history[1]['event']);
         $this->assertTrue(new DateTime('-5 seconds') < $history[1]['datetime']);
     }
+
+    /**
+     * Numeric and named HTML entities in a Netscape file are stored as UTF-8.
+     */
+    public function testImportHtmlEntities()
+    {
+        $files = file2array('html_entities.htm');
+        $status = $this->netscapeBookmarkUtils->import([], $files);
+
+        $this->assertStringContainsString('1 bookmarks imported', $status);
+        $this->assertEquals(1, $this->bookmarkService->count());
+        $bookmark = $this->bookmarkService->get(0);
+        $this->assertEquals('éditeur', $bookmark->getTitle());
+        $this->assertEquals(['éditeur'], $bookmark->getTags());
+        $this->assertEquals('éditeur', $bookmark->getDescription());
+    }
 }

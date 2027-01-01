@@ -324,6 +324,11 @@ class BookmarkFilter
             // we got an input string, split tags
             $inputTags = tags_str2array($inputTags, $tagsSeparator);
         }
+        $inputTags = array_map(static function ($tag) {
+            return is_string($tag)
+                ? html_entity_decode($tag, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8')
+                : $tag;
+        }, $inputTags);
         if (count($inputTags) === 0) {
             // no input tags
             return $this->noFilter($visibility);
@@ -388,8 +393,11 @@ class BookmarkFilter
                     continue;
                 }
             }
-            // build search string, start with tags of current link
-            $searchTags = $bookmark->getTags();
+            // build search string, start with tags of current link.
+            // Decode only the stored tags: description hashtags are already plain text.
+            $searchTags = array_map(static function ($tag) {
+                return html_entity_decode((string) $tag, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+            }, $bookmark->getTags());
             if ($visibility === self::$PUBLIC) {
                 // Match against visible tags only: hidden (dot-prefixed) tags must not be
                 // reachable through wildcards (e.g. "*secret" matching ".secretproject").
