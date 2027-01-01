@@ -77,11 +77,12 @@ function whitelist_protocols($url, $protocols)
     if (startsWith($url, '?') || startsWith($url, '/') || startsWith($url, '#')) {
         return $url;
     }
-    $protocols = array_merge(['http', 'https'], $protocols);
+    $protocols = array_map('strtolower', array_merge(['http', 'https'], $protocols));
     $protocol = preg_match('#^(\w+):/?/?#', $url, $match);
     // Protocol not allowed: we remove it and replace it with http
-    if ($protocol === 1 && ! in_array($match[1], $protocols)) {
-        $url = str_replace($match[0], 'http://', $url);
+    // Schemes are case insensitive (RFC 3986), so "HTTPS://" is allowed like "https://"
+    if ($protocol === 1 && ! in_array(strtolower($match[1]), $protocols)) {
+        $url = 'http://' . substr($url, strlen($match[0]));
     } elseif ($protocol !== 1) {
         $url = 'http://' . $url;
     }
