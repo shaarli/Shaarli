@@ -60,4 +60,32 @@ class WhitelistProtocolsTest extends TestCase
         $url = 'other://test.tld/path/?query=value#hash';
         $this->assertEquals('http://test.tld/path/?query=value#hash', whitelist_protocols($url, $whitelist));
     }
+
+    /**
+     * Test whitelist_protocols() with allowed protocols written in upper or mixed case.
+     */
+    public function testWhitelistAllowedProtocolCaseInsensitive()
+    {
+        $whitelist = ['ftp', 'magnet'];
+        $url = 'HTTPS://test.tld/path/?query=value#hash';
+        $this->assertEquals($url, whitelist_protocols($url, $whitelist));
+        $url = 'Https://test.tld/path/?query=value#hash';
+        $this->assertEquals($url, whitelist_protocols($url, $whitelist));
+        $url = 'FTP://test.tld/path/?query=value#hash';
+        $this->assertEquals($url, whitelist_protocols($url, $whitelist));
+        $url = 'Magnet:test.tld/path/?query=value#hash';
+        $this->assertEquals($url, whitelist_protocols($url, $whitelist));
+    }
+
+    /**
+     * Test whitelist_protocols() with disallowed protocols: only the leading protocol is replaced.
+     */
+    public function testWhitelistDisallowedProtocolOnlyAtStart()
+    {
+        $whitelist = ['ftp', 'magnet'];
+        $url = 'JavaScript:alert("xss");';
+        $this->assertEquals('http://alert("xss");', whitelist_protocols($url, $whitelist));
+        $url = 'other://test.tld/path/?next=other://test2.tld';
+        $this->assertEquals('http://test.tld/path/?next=other://test2.tld', whitelist_protocols($url, $whitelist));
+    }
 }
